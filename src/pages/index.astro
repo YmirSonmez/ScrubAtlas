@@ -1,0 +1,320 @@
+---
+import EntryCards from "../components/EntryCards.astro";
+import studies from "../../data/research.json";
+import Layout from "../layouts/Layout.astro";
+import { icons } from "../lib/navigation";
+import { catalog, href } from "../lib/content";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const entries = await catalog();
+const modules = [
+  [
+    "instruments",
+    "Cerrahi Alet Atlası",
+    "Aletleri tanıyın ve karşılaştırın.",
+    "scissors",
+    "teal",
+  ],
+  [
+    "procedures",
+    "Ameliyat Atlası",
+    "Branşlara göre vaka hazırlığı.",
+    "layers",
+    "blue",
+  ],
+  [
+    "sutures",
+    "Sütür ve İğne Atlası",
+    "Materyaller, ölçüler ve iğneler.",
+    "thread",
+    "purple",
+  ],
+  [
+    "consumables",
+    "Özellikli Sarf Atlası",
+    "Ürün aileleri ve üretici belgeleri.",
+    "box",
+    "orange",
+  ],
+  [
+    "theory",
+    "Eğitim Akademisi",
+    "Teorik dersler ve pratik bilgiler.",
+    "book",
+    "blue",
+  ],
+  [
+    "simulator",
+    "Masa Simülatörü",
+    "Aletleri yerleştirin ve geri bildirim alın.",
+    "grid",
+    "teal",
+  ],
+] as const;
+const daily = [
+  ["theory", "Teorik Bilgi", "book", "teal"],
+  ["practical-tips", "Pratik Bilgi", "bolt", "orange"],
+  ["instruments", "Cerrahi Alet", "scissors", "blue"],
+  ["consumables", "Özellikli Sarf", "box", "purple"],
+  ["procedures", "Ameliyat", "layers", "blue"],
+  ["scenarios", "Klinik Senaryo", "shield", "teal"],
+] as const;
+const day = Math.floor((Date.now() + 10800000) / 86400000);
+---
+
+<Layout>
+  <div class="page dashboard">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">
+          <span></span> AMELİYATHANE HEMŞİRELİĞİ
+        </p>
+        <h1>Öğrenme Paneli</h1>
+        <p>Mesleki bilginizi geliştirin, ameliyata güvenle hazırlanın.</p>
+      </div>
+      <div class="date">
+        <span set:html={icons.calendar} />
+        <time id="today"></time>
+      </div>
+    </section>
+    <section class="hero" aria-labelledby="welcome">
+      <div class="hero-copy">
+        <p class="eyebrow">MESLEKİ GELİŞİM</p>
+        <h2 id="welcome">
+          Ameliyathanede
+          <br />
+          öğrenme hiç bitmez.
+        </h2>
+        <p>
+          Cerrahi aletlerden vaka hazırlığına, mesleki eğitiminize bugün
+          kaldığınız yerden devam edin.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href={base + "/akademi/"}>
+            <span set:html={icons.book} /> Öğrenmeye Başla{" "}
+            <span set:html={icons.arrow} />
+          </a>
+          <button id="random" class="button translucent">
+            <span set:html={icons.shuffle} /> Rastgele Keşfet
+          </button>
+        </div>
+      </div>
+    </section>
+    <section class="metrics" aria-label="Öğrenme özeti">
+      <a href={base + "/ogrenme/"}>
+        <i class="tone teal" set:html={icons.book} />
+        <div>
+          <strong id="metric-read">0</strong>
+          <small>Tamamlanan içerik</small>
+        </div>
+      </a>
+      <a href={base + "/ogrenme/#favoriler"}>
+        <i class="tone purple" set:html={icons.bookmark} />
+        <div>
+          <strong id="metric-fav">0</strong>
+          <small>Favori içerik</small>
+        </div>
+      </a>
+      <a href={base + "/sinav/"}>
+        <i class="tone orange" set:html={icons.bolt} />
+        <div>
+          <strong id="metric-quiz">0</strong>
+          <small>Çözülen mini sınav</small>
+        </div>
+      </a>
+      <a href={base + "/ogrenme/"}>
+        <i class="tone blue" set:html={icons.chart} />
+        <div>
+          <strong id="metric-streak">0 gün</strong>
+          <small>Öğrenme serisi</small>
+        </div>
+      </a>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Günün Keşifleri</h2>
+          <p>Her gün eğitim kütüphanesinden yeni bir seçki.</p>
+        </div>
+        <a href={base + "/ara/"}>
+          Tümünü keşfet <span set:html={icons.arrow} />
+        </a>
+      </div>
+      <div class="daily-grid">
+        {daily.map(([kind, label, icon, tone]) => {
+          const pool = entries.filter((e) => e.collection === kind);
+          const entry = pool[day % pool.length];
+          return (
+            entry && (
+              <a
+                class="daily card"
+                href={href(entry)}
+                data-pool={JSON.stringify(
+                  pool.map((e) => ({ url: href(e), ...e.data })),
+                )}
+              >
+                <div class="card-top">
+                  <i class:list={["tone", tone]} set:html={icons[icon]} />
+                  <span set:html={icons.diagonal} />
+                </div>
+                <p class:list={["card-tag", tone]}>{label}</p>
+                <h3>{entry.data.title}</h3>
+                <p class="card-description">{entry.data.description}</p>
+              </a>
+            )
+          );
+        })}
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Eğitim Alanları</h2>
+          <p>İlgi alanınıza göre atlasları ve uygulamaları keşfedin.</p>
+        </div>
+      </div>
+      <div class="module-grid">
+        {modules.map(([id, label, description, icon, tone]) => (
+          <a
+            class="card module"
+            href={
+              base +
+              ({ theory: "/akademi/", simulator: "/simulator/" }[
+                id as string
+              ] || "/atlas/" + id + "/")
+            }
+          >
+            <i class:list={["tone", tone]} set:html={icons[icon]} />
+            <div>
+              <h3>{label}</h3>
+              <p>{description}</p>
+            </div>
+            <span set:html={icons.arrow} />
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="section bottom-grid">
+      <a class="card module" href={base + "/sinav/"}>
+        <i class="tone orange" set:html={icons.bolt} />
+        <div>
+          <h3>Günlük Mini Sınav</h3>
+          <p>Bilginizi kısa sorularla pekiştirin.</p>
+        </div>
+        <span set:html={icons.arrow} />
+      </a>
+      <a class="card module" href={base + "/arastirma/"}>
+        <i class="tone teal" set:html={icons.search} />
+        <div>
+          <h3>Bilimsel Araştırmalar</h3>
+          <p>Araştırma kütüphanesini inceleyin.</p>
+        </div>
+        <span set:html={icons.arrow} />
+      </a>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Öğrenmeye Devam Et</h2>
+          <p id="resume-note">
+            İncelediğiniz son içeriğe buradan dönebilirsiniz.
+          </p>
+        </div>
+        <a id="resume-link" href={base + "/ogrenme/"}>
+          Öğrenme kaydım <span set:html={icons.arrow} />
+        </a>
+      </div>
+      <div class="result-grid" id="recent-paths">
+        {entries.map((e) => (
+          <a class="card" data-resume={e.id} href={href(e)} hidden>
+            <h3>{e.data.title}</h3>
+            <p class="card-description">{e.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <h2>Yeni Eklenen Eğitimler</h2>
+        <a href={base + "/ara/"}>
+          Kütüphaneyi aç <span set:html={icons.arrow} />
+        </a>
+      </div>
+      <EntryCards entries={entries.slice(0, 3)} />
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <h2>Güncel Araştırmalar</h2>
+        <a href={base + "/arastirma/"}>
+          Tüm araştırmalar <span set:html={icons.arrow} />
+        </a>
+      </div>
+      <div class="result-grid">
+        {[...studies]
+          .sort((a, b) => b.year.localeCompare(a.year))
+          .slice(0, 3)
+          .map((work) => (
+            <a
+              class="card"
+              href={
+                base + "/arastirma/" + (work.pmid ? "#pmid-" + work.pmid : "")
+              }
+            >
+              <p class="card-tag blue">
+                {work.year} · {work.source}
+              </p>
+              <h3 lang="en">{work.title}</h3>
+              <p class="card-description">Bibliyografik kayıt</p>
+            </a>
+          ))}
+      </div>
+    </section>
+  </div>
+  <script>
+    import { load, streak } from "../lib/progress";
+    const today = new Date();
+    const date = document.querySelector("#today");
+    if (date)
+      date.textContent = today.toLocaleDateString("tr-TR", {
+        dateStyle: "long",
+        timeZone: "Europe/Istanbul",
+      });
+    const day = Math.floor((today.getTime() + 10800000) / 86400000);
+    const urls: string[] = [];
+    for (const card of document.querySelectorAll<HTMLAnchorElement>(
+      "[data-pool]",
+    )) {
+      const pool = JSON.parse(card.dataset.pool || "[]");
+      const item = pool[day % pool.length];
+      if (!item) continue;
+      card.href = item.url;
+      const title = card.querySelector("h3");
+      if (title) title.textContent = item.title;
+      const desc = card.querySelector(".card-description");
+      if (desc) desc.textContent = item.description;
+      urls.push(...pool.map((entry: { url: string }) => entry.url));
+    }
+    document.querySelector("#random")?.addEventListener("click", () => {
+      if (urls.length)
+        location.href = urls[Math.floor(Math.random() * urls.length)];
+    });
+    const state = load();
+    const last = [
+      ...document.querySelectorAll<HTMLElement>("[data-resume]"),
+    ].find((card) => card.dataset.resume === state.last);
+    if (last) {
+      last.hidden = false;
+      document
+        .querySelector("#resume-note")
+        ?.replaceChildren("En son açılan eğitim");
+    }
+    for (const [key, value] of Object.entries({
+      read: state.read.length,
+      fav: state.favorites.length,
+      quiz: state.quizzes,
+      streak: streak(state.days) + " gün",
+    })) {
+      const element = document.querySelector("#metric-" + key);
+      if (element) element.textContent = String(value);
+    }
+  </script>
+</Layout>

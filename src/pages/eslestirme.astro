@@ -1,0 +1,99 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { base } from "../lib/content";
+const exercise = [
+  {
+    title: "Alet adlarını eşleştirin",
+    choices: ["Mayo scissors", "Metzenbaum scissors", "Needle holder"],
+    rows: [
+      ["Mayo makası", 0],
+      ["Metzenbaum makası", 1],
+      ["Portegü", 2],
+    ],
+    source: "https://catalogs.bbraun.com/en-01/c/PRODUCTS",
+    label: "Aesculap kataloğu",
+  },
+  {
+    title: "Sütür materyali ve yapısı",
+    choices: ["Örgülü poliglaktin 910", "Monofilament polipropilen"],
+    rows: [
+      ["Coated VICRYL PLUS", 0],
+      ["PROLENE", 1],
+    ],
+    source: "https://www.jnjmedtech.com/en-US/products/surgery/wound-closure/",
+    label: "Ethicon yara kapatma ürünleri",
+  },
+] as const;
+---
+
+<Layout title="Alet ve Sütür Eşleştirme" active="quiz">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Alet ve Sütür Eşleştirme</h1>
+        <p>
+          Türkçe alet adlarını ve ürün özelliklerini katalog terimleriyle
+          eşleştirin.
+        </p>
+      </div>
+    </section>
+    {exercise.map((item) => (
+      <form class="panel" data-match>
+        <h2>{item.title}</h2>
+        {item.rows.map(([prompt, correct]) => (
+          <div class="toolbar">
+            <label>
+              {prompt}{" "}
+              <select class="field" data-correct={correct} required>
+                <option value="">Seçin</option>
+                {item.choices.map((choice, i) => (
+                  <option value={i}>{choice}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        ))}
+        <div class="toolbar">
+          <button class="button primary">Kontrol et</button>
+          <button class="button" type="reset">
+            Sıfırla
+          </button>
+        </div>
+        <p class="note" data-result role="status"></p>
+        <a class="textlink" href={item.source}>
+          {item.label}
+        </a>
+      </form>
+    ))}
+    <a class="textlink" href={base + "/sinav/"}>
+      Mini sınavlara dön
+    </a>
+  </div>
+  <script>
+    import { activity, load, save } from "../lib/progress";
+    for (const form of document.querySelectorAll<HTMLFormElement>(
+      "[data-match]",
+    )) {
+      const result = form.querySelector("[data-result]")!;
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const options = [...form.querySelectorAll<HTMLSelectElement>("select")];
+        const correct = options.filter(
+          (input) => input.dataset.correct === input.value,
+        ).length;
+        result.textContent =
+          correct +
+          " / " +
+          options.length +
+          " doğru. " +
+          (correct === options.length
+            ? "Tüm terimler eşleşti."
+            : "Seçimlerinizi katalog bağlantısından yeniden inceleyin.");
+        const state = load();
+        activity(state);
+        save(state);
+      });
+      form.addEventListener("reset", () => (result.textContent = ""));
+    }
+  </script>
+</Layout>

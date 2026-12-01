@@ -1,0 +1,118 @@
+---
+import { href, type Entry } from "../lib/content";
+const { entries } = Astro.props as { entries: Entry[] };
+---
+
+<section
+  class="panel"
+  data-compare={JSON.stringify(
+    entries.map((e) => ({
+      title: e.data.title,
+      description: e.data.description,
+      fields: e.data.specifications,
+      url: href(e),
+    })),
+  )}
+>
+  <h2>Karşılaştırma</h2>
+  <div class="toolbar">
+    <label>
+      Birinci içerik{" "}
+      <select class="field" id="compare-one">
+        {entries.map((entry, i) => (
+          <option value={i}>{entry.data.title}</option>
+        ))}
+      </select>
+    </label>
+    <label>
+      İkinci içerik{" "}
+      <select class="field" id="compare-two">
+        {entries.map((entry, i) => (
+          <option value={i} selected={i === 1}>
+            {entry.data.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  </div>
+  <p class="note" id="compare-info" role="status"></p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Özellik</th>
+          <th scope="col" id="first"></th>
+          <th scope="col" id="second"></th>
+        </tr>
+      </thead>
+      <tbody id="compare-rows"></tbody>
+    </table>
+  </div>
+</section>
+<script>
+  type Item = {
+    title: string;
+    description: string;
+    fields: Record<string, string>;
+    url: string;
+  };
+  const root = document.querySelector<HTMLElement>("[data-compare]");
+  if (root) {
+    const entries = JSON.parse(root.dataset.compare || "[]") as Item[];
+    const one = root.querySelector<HTMLSelectElement>("#compare-one")!;
+    const two = root.querySelector<HTMLSelectElement>("#compare-two")!;
+    const rows = root.querySelector("#compare-rows")!;
+    function row(
+      label: string,
+      first: string | HTMLAnchorElement,
+      second: string | HTMLAnchorElement,
+    ) {
+      const tr = document.createElement("tr");
+      const header = document.createElement("th");
+      header.scope = "row";
+      header.textContent = label;
+      tr.append(header);
+      for (const value of [first, second]) {
+        const td = document.createElement("td");
+        td.append(value);
+        tr.append(td);
+      }
+      rows.append(tr);
+    }
+    function link(item: Item) {
+      const a = document.createElement("a");
+      a.className = "textlink";
+      a.href = item.url;
+      a.textContent = "İçeriği aç";
+      return a;
+    }
+    function draw() {
+      const first = entries[Number(one.value)],
+        second = entries[Number(two.value)];
+      root?.querySelector("#first")?.replaceChildren(first.title);
+      root?.querySelector("#second")?.replaceChildren(second.title);
+      root
+        ?.querySelector("#compare-info")
+        ?.replaceChildren(
+          first === second
+            ? "Karşılaştırmak için iki farklı içerik seçin."
+            : "",
+        );
+      rows.replaceChildren();
+      row("Öğrenme odağı", first.description, second.description);
+      for (const field of new Set([
+        ...Object.keys(first.fields),
+        ...Object.keys(second.fields),
+      ]))
+        row(
+          field,
+          first.fields[field] || "Belirtilmedi",
+          second.fields[field] || "Belirtilmedi",
+        );
+      row("Kaynak", link(first), link(second));
+    }
+    one.addEventListener("change", draw);
+    two.addEventListener("change", draw);
+    draw();
+  }
+</script>

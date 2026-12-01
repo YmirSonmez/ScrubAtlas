@@ -1,0 +1,34 @@
+name: Update Research Library
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 4 * * 1'
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: research-library
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/discover.py --topics 5 --limit 6
+        env:
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          CROSSREF_EMAIL: ${{ secrets.CROSSREF_EMAIL }}
+      - run: python -m unittest discover -s tests
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.AUTOMATION_PR_TOKEN || github.token }}
+          add-paths: |
+            data/research.json
+            data/sources.json
+          branch: automation/research
+          title: Araştırma kütüphanesini güncelle
+          commit-message: Update research bibliography
+          body: Bibliyografik metadata. Klinik inceleme ve tam metin değerlendirmesi gerektirir.

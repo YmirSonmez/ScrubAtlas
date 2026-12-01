@@ -1,0 +1,35 @@
+name: Generate Content Drafts
+on:
+  workflow_dispatch:
+    inputs:
+      evidence_path:
+        description: Reviewed evidence JSON path under editorial/evidence
+        required: true
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/draft.py "$EVIDENCE_PATH"
+        env:
+          EVIDENCE_PATH: ${{ inputs.evidence_path }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.AUTOMATION_PR_TOKEN || github.token }}
+          add-paths: editorial/drafts/
+          branch: automation/clinical-drafts
+          draft: true
+          title: Klinik içerik taslağı
+          commit-message: Add source-grounded draft for review
+          body: Taslak klinik inceleme bekliyor. Yayın koleksiyonuna dahil edilmez.

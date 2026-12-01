@@ -1,0 +1,26 @@
+name: Discover Scientific Sources
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 2 * * *'
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/discover.py --topics 4 --limit 6 --output /tmp/discovery.json
+        env:
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          CROSSREF_EMAIL: ${{ secrets.CROSSREF_EMAIL }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: scientific-discovery
+          path: /tmp/discovery.json
+          if-no-files-found: error

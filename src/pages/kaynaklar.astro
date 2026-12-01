@@ -1,0 +1,40 @@
+---
+import Layout from "../layouts/Layout.astro";
+import sources from "../../data/sources.json";
+---
+
+<Layout title="Kaynak Dizini" active="sources">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Kaynak Dizini</h1>
+        <p>Mesleki rehberler, üretici belgeleri ve akademik dizinler.</p>
+      </div>
+    </section>
+    <div class="result-grid">
+      {sources.map((source) => (
+        <article class="card">
+          <p class="card-tag teal">{source.category}</p>
+          <h3>
+            <a class="textlink" href={source.url}>
+              {source.name}
+            </a>
+          </h3>
+          <p>{source.trust}</p>
+          <p class="note">
+            {source.access} · {source.frequency}
+            {source.lastSuccess && " · Son tarama " + source.lastSuccess}
+          </p>
+          <details>
+            <summary>Kullanım koşulları ve erişim</summary>
+            <p>{source.license}</p>
+            <p>{source.reuse}</p>
+            <p>
+              API {source.api} · RSS {source.rss}
+            </p>
+          </details>
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

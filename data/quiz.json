@@ -1,0 +1,52 @@
+[
+  {
+    "id": "who-zaman",
+    "topic": "Cerrahi güvenlik",
+    "prompt": "WHO listesinin insizyon öncesi ekip doğrulama bölümü hangisidir?",
+    "options": [
+      "Sign in",
+      "Time out",
+      "Sign out"
+    ],
+    "correct": 1,
+    "reason": "Time out, insizyon öncesindeki ekip doğrulamasıdır.",
+    "source": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery"
+  },
+  {
+    "id": "who-sayim",
+    "topic": "Cerrahi güvenlik",
+    "prompt": "WHO kontrol listesinde alet, spanç ve iğne sayımı çıkış bölümünde ekipçe doğrulanır.",
+    "options": [
+      "Doğru",
+      "Yanlış"
+    ],
+    "correct": 0,
+    "reason": "Sayım doğrulaması, hasta ameliyathaneden ayrılmadan önceki Sign out bölümünde yer alır.",
+    "source": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery"
+  },
+  {
+    "id": "who-ekip",
+    "topic": "Ekip iletişimi",
+    "prompt": "Eğitim senaryosunda bir ekip üyesi sayım doğrulamasının hâlâ sürdüğünü söylüyor. Ekipçe hangi bilgi paylaşılabilir?",
+    "options": [
+      "Doğrulama bekliyor.",
+      "Tamamlandı olarak kaydedildi.",
+      "Sonuç varsayıldı."
+    ],
+    "correct": 0,
+    "reason": "Senaryoda mevcut durumun açıkça belirtilmesi, ekibin paylaşılan bir durum bilgisine sahip olmasını sağlar.",
+    "source": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery"
+  },
+  {
+    "id": "who-numune",
+    "topic": "Ekip iletişimi",
+    "prompt": "WHO listesinin çıkış bölümünde numune etiketi doğrulaması yer alır.",
+    "options": [
+      "Doğru",
+      "Yanlış"
+    ],
+    "correct": 0,
+    "reason": "WHO listesinde numune etiketinin okunarak doğrulanması çıkış bölümünde yer alır.",
+    "source": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery"
+  }
+]

@@ -1,0 +1,17 @@
+---
+import { href, labels, type Entry } from "../lib/content";
+const { entries } = Astro.props as { entries: Entry[] };
+---
+
+<div class="result-grid">
+  {entries.map((entry) => (
+    <a class="card" href={href(entry)}>
+      <p class="card-tag teal">{labels[entry.collection]}</p>
+      <h3>{entry.data.title}</h3>
+      <p class="card-description">{entry.data.description}</p>
+    </a>
+  ))}
+</div>
+{!entries.length && (
+  <p class="note">Bu bölümde yayımlanmış eğitim bulunmuyor.</p>
+)}

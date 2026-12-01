@@ -1,0 +1,144 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { catalog, href, labels } from "../lib/content";
+import { normalize } from "../lib/progress";
+const entries = await catalog();
+const groups = (key: "collection" | "specialty" | "level" | "category") =>
+  [
+    ...new Set(
+      entries.map((entry) =>
+        key === "collection" ? labels[entry.collection] : entry.data[key],
+      ),
+    ),
+  ].sort();
+const filters = [
+  ["collection", "İçerik türü"],
+  ["specialty", "Branş"],
+  ["level", "Seviye"],
+  ["category", "Kategori"],
+] as const;
+---
+
+<Layout title="Akıllı Arama">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>İçerik ara</h1>
+        <p>
+          Türkçe veya İngilizce adlar, alternatif terimler ve kısaltmalarla
+          arayın.
+        </p>
+      </div>
+    </section>
+    <label for="query">Arama terimi</label>
+    <div class="toolbar">
+      <input
+        class="field wide"
+        id="query"
+        type="search"
+        placeholder="Örn. poliglaktin, Mayo, cerrahi sayım"
+      />
+    </div>
+    <div class="toolbar">
+      {filters.map(([key, label]) => (
+        <select class="field" aria-label={label} data-filter={key}>
+          <option value="">{label} · Tümü</option>
+          {groups(key).map((value) => (
+            <option>{value}</option>
+          ))}
+        </select>
+      ))}
+    </div>
+    <p role="status" class="note" id="count"></p>
+    <div class="result-grid">
+      {entries.map((e) => (
+        <a
+          class="card"
+          href={href(e)}
+          data-search={normalize(
+            [e.data.title, e.data.description, ...e.data.keywords].join(" "),
+          )}
+          data-collection={labels[e.collection]}
+          data-specialty={e.data.specialty}
+          data-level={e.data.level}
+          data-category={e.data.category}
+        >
+          <p class="card-tag teal">{labels[e.collection]}</p>
+          <h3>{e.data.title}</h3>
+          <p class="card-description">{e.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+  <script>
+    import { normalize } from "../lib/progress";
+    const query = document.querySelector<HTMLInputElement>("#query");
+    const filters = [
+      ...document.querySelectorAll<HTMLSelectElement>("[data-filter]"),
+    ];
+    const cards = [
+      ...document.querySelectorAll<HTMLAnchorElement>("[data-search]"),
+    ];
+    type SearchResponse = {
+      results: { data: () => Promise<{ url: string }> }[];
+    };
+    type Pagefind = { search: (term: string) => Promise<SearchResponse> };
+    const moduleUrl =
+      (document.body.dataset.base || "") + "/pagefind/pagefind.js";
+    let pagefind: Promise<Pagefind | null> | undefined;
+    let generation = 0;
+    function draw(tokens: string[], matches: Set<string>) {
+      let count = 0;
+      for (const card of cards) {
+        const matchesTerm =
+          tokens.every((token) => card.dataset.search?.includes(token)) ||
+          matches.has(new URL(card.href).pathname.replace(/\/$/, ""));
+        card.hidden =
+          !matchesTerm ||
+          !filters.every(
+            (filter) =>
+              !filter.value ||
+              card.dataset[filter.dataset.filter || ""] === filter.value,
+          );
+        if (!card.hidden) count++;
+      }
+      const status = document.querySelector("#count");
+      if (status)
+        status.textContent = count
+          ? count + " içerik"
+          : "Eşleşen içerik bulunamadı.";
+    }
+    async function search() {
+      const run = ++generation;
+      const tokens = normalize(query?.value || "")
+        .split(" ")
+        .filter(Boolean);
+      draw(tokens, new Set());
+      if (!tokens.length || !import.meta.env.PROD) return;
+      pagefind ??= import(/* @vite-ignore */ moduleUrl).catch(() => null);
+      try {
+        const index = await pagefind;
+        if (!index || run !== generation) return;
+        const response = await index.search(query?.value || "");
+        const entries = await Promise.all(
+          response.results.slice(0, 100).map((result) => result.data()),
+        );
+        if (run === generation) {
+          const matches = new Set(
+            entries.map((item) => {
+              const path = new URL(item.url, location.origin).pathname
+                .replace(/index\.html$/, "")
+                .replace(/\/$/, "");
+              const base = document.body.dataset.base || "";
+              return base && !path.startsWith(base + "/") ? base + path : path;
+            }),
+          );
+          draw(tokens, matches);
+        }
+      } catch {}
+    }
+    query?.addEventListener("input", search);
+    filters.forEach((filter) => filter.addEventListener("change", search));
+    search();
+  </script>
+</Layout>

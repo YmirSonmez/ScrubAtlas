@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 225">
+<title>Makas bileşenlerini gösteren temsili şema</title>
+<desc>İki halka, bir mafsal ve iki kesici uç açık bir makas şeklinde gösterilir.</desc>
+<rect width="520" height="225" rx="15" fill="#152435"/>
+<g fill="none" stroke="#72dccb" stroke-width="7" stroke-linecap="round">
+<circle cx="91" cy="85" r="21"/><circle cx="91" cy="147" r="21"/>
+<path d="M112 90 250 116 428 79 398 96 250 128 112 145M112 142 250 120 428 152 399 135 253 108 112 87"/>
+<circle cx="250" cy="119" r="8" fill="#152435"/>
+</g><g fill="#e9f0f8" font-family="sans-serif" font-size="18">
+<text x="69" y="195">Halkalar</text><text x="224" y="195">Mafsal</text><text x="370" y="195">Kesici uçlar</text>
+</g></svg>

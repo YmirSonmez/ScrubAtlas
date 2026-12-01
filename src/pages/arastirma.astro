@@ -1,0 +1,168 @@
+---
+import Layout from "../layouts/Layout.astro";
+import notes from "../../data/research-notes.json";
+import discovered from "../../data/research.json";
+type RecordEntry = {
+  title: string;
+  source: string;
+  topic: string;
+  year: string;
+  doi: string;
+  pmid: string;
+  pmcid: string;
+  url: string;
+  kind: string;
+  access: string;
+  license: string;
+  flags: string;
+  status: string;
+  fullTextRead: boolean;
+};
+const records = discovered as RecordEntry[];
+const noteByDoi = new Map(notes.map((note) => [note.doi, note]));
+const filters = [
+  ["topic", "Konu"],
+  ["year", "Yıl"],
+  ["kind", "Yayın türü"],
+  ["access", "Açık erişim"],
+] as const;
+const access: Record<string, string> = {
+  open: "Açık erişim",
+  unknown: "Doğrulanmamış",
+};
+function safe(url: string) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" ? parsed.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+---
+
+<Layout title="Bilimsel Araştırmalar" active="research">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Bilimsel Araştırma Kütüphanesi</h1>
+        <p>
+          Ameliyathane hemşireliği ve perioperatif bakım alanındaki yayın
+          kayıtları.
+        </p>
+      </div>
+    </section>
+    <div class="toolbar">
+      {filters.map(([key, label]) => (
+        <select class="field" aria-label={label} data-filter={key}>
+          <option value="">{label} · Tümü</option>
+          {[...new Set(records.map((row) => row[key]).filter(Boolean))]
+            .sort()
+            .map((value) => (
+              <option value={value}>
+                {key === "access" ? access[value] : value}
+              </option>
+            ))}
+        </select>
+      ))}
+    </div>
+    <p class="note" role="status" id="results">
+      {records.length} araştırma kaydı
+    </p>
+    <div class="result-grid">
+      {records.map((row) => {
+        const note = row.flags ? undefined : noteByDoi.get(row.doi);
+        return (
+          <article
+            class="card"
+            id={row.pmid ? "pmid-" + row.pmid : undefined}
+            data-result
+            data-topic={row.topic}
+            data-year={row.year}
+            data-kind={row.kind}
+            data-access={row.access}
+          >
+            <p class="card-tag teal">
+              {row.year} · {row.source}
+            </p>
+            <h3>{row.title}</h3>
+            <p>{row.kind}</p>
+            <p class="note">
+              {access[row.access]} ·{" "}
+              {note
+                ? "Tam metin editoryal okuması"
+                : "Tam metin değerlendirilmedi"}
+            </p>
+            {row.flags && <p>Yayın durumu için kontrol gerekli: {row.flags}</p>}
+            {note && (
+              <details class="research-note">
+                <summary>Türkçe editoryal özet</summary>
+                <p>{note.summary}</p>
+                <dl>
+                  <dt>Amaç</dt>
+                  <dd>{note.aim}</dd>
+                  <dt>Bulgular</dt>
+                  <dd>{note.findings}</dd>
+                  <dt>Sınırlamalar</dt>
+                  <dd>{note.limitations}</dd>
+                  <dt>Eğitimde kullanımı</dt>
+                  <dd>{note.contribution}</dd>
+                </dl>
+                <p class="note">
+                  Editoryal kaynak doğrulaması {note.verified} · Klinik inceleme
+                  yapılmadı.
+                </p>
+                <p>
+                  <a class="textlink" href={note.url}>
+                    {note.attribution}
+                  </a>{" "}
+                  · {note.license}
+                </p>
+              </details>
+            )}
+            <div class="toolbar">
+              {safe(row.url) && (
+                <a class="textlink" href={safe(row.url)}>
+                  Yayın kaydı
+                </a>
+              )}
+              {row.doi && (
+                <a
+                  class="textlink"
+                  href={"https://doi.org/" + encodeURI(row.doi)}
+                >
+                  DOI
+                </a>
+              )}
+              {/^\d+$/.test(row.pmid) && (
+                <a
+                  class="textlink"
+                  href={"https://pubmed.ncbi.nlm.nih.gov/" + row.pmid + "/"}
+                >
+                  PubMed
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+  <script>
+    const filters = [
+      ...document.querySelectorAll<HTMLSelectElement>("[data-filter]"),
+    ];
+    const cards = [...document.querySelectorAll<HTMLElement>("[data-result]")];
+    for (const filter of filters)
+      filter.addEventListener("change", () => {
+        let count = 0;
+        for (const card of cards) {
+          card.hidden = !filters.every(
+            (f) => !f.value || card.dataset[f.dataset.filter || ""] === f.value,
+          );
+          if (!card.hidden) count++;
+        }
+        document.querySelector("#results")!.textContent =
+          count + " araştırma kaydı";
+      });
+  </script>
+</Layout>

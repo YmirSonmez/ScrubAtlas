@@ -1,0 +1,23 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { base } from "../lib/content";
+---
+
+<Layout title="Sayfa bulunamadı">
+  <div class="page">
+    <div class="intro">
+      <div>
+        <h1>Sayfa bulunamadı</h1>
+        <p>Bağlantı taşınmış veya içerik inceleme aşamasında olabilir.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <a class="button primary" href={base + "/"}>
+        Öğrenme Paneli
+      </a>
+      <a class="button" href={base + "/ara/"}>
+        İçerik ara
+      </a>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,220 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Compare from "../../components/Compare.astro";
+import EntryCards from "../../components/EntryCards.astro";
+import { base, catalog, labels, type Entry } from "../../lib/content";
+import { render } from "astro:content";
+import { kinds } from "../../lib/schema";
+export async function getStaticPaths() {
+  const entries = await catalog();
+  return [
+    ...kinds.map((kind) => ({
+      params: { id: kind },
+      props: {
+        kind,
+        entries: entries.filter((e) => e.collection === kind),
+        entry: null,
+      },
+    })),
+    ...entries.map((entry) => ({
+      params: { id: entry.id },
+      props: { kind: entry.collection, entry, entries: [] },
+    })),
+  ];
+}
+const { kind, entry, entries } = Astro.props as {
+  kind: keyof typeof labels;
+  entry: Entry | null;
+  entries: Entry[];
+};
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const title = entry?.data.title || labels[kind];
+---
+
+<Layout title={title} active={kind}>
+  <div class="page">
+    <div class="breadcrumbs">
+      <a href={base + "/"}>Panel</a>
+      <span>›</span>
+      <a href={base + "/atlas/" + kind + "/"}>{labels[kind]}</a>
+    </div>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">
+          {entry ? entry.data.evidence : "EĞİTİM KÜTÜPHANESİ"}
+        </p>
+        <h1>{title}</h1>
+        {entry && <p>{entry.data.description}</p>}
+      </div>
+    </section>
+    {entry && Content ? (
+      <article data-pagefind-body data-id={entry.id}>
+        <span data-pagefind-meta="title" hidden>
+          {entry.data.title}
+        </span>
+        <span data-pagefind-filter="Tür" hidden>
+          {labels[kind]}
+        </span>
+        <span hidden>{entry.data.keywords.join(" ")}</span>
+        <div class="toolbar">
+          <button class="button" id="favorite" aria-pressed="false">
+            Favoriye ekle
+          </button>
+          <button class="button" id="complete" aria-pressed="false">
+            Tamamlandı olarak işaretle
+          </button>
+          <button class="button" id="reading" aria-pressed="false">
+            Okuma modu
+          </button>
+        </div>
+        {rendered?.headings.length && (
+          <nav aria-label="İçindekiler" class="panel">
+            <strong>İçindekiler</strong>
+            <ul>
+              {rendered.headings.map((h) => (
+                <li>
+                  <a href={"#" + h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <div class="panel prose">
+          <Content />
+        </div>
+        {entry.data.images.map((image) => (
+          <figure class="panel prose">
+            <img
+              src={image.asset ? base + image.asset : image.url}
+              alt={image.alt}
+              loading="lazy"
+              width="520"
+              height="225"
+            />
+            <figcaption>
+              {image.attribution} · {image.license}
+            </figcaption>
+          </figure>
+        ))}
+        {Object.keys(entry.data.specifications).length > 0 && (
+          <div class="panel table-wrap">
+            <table>
+              <tbody>
+                {Object.entries(entry.data.specifications).map(
+                  ([key, value]) => (
+                    <tr>
+                      <th>{key}</th>
+                      <td>{value}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div class="panel prose">
+          <h2>Kaynaklar ve yayın bilgisi</h2>
+          <ul>
+            {entry.data.sources.map((source) => (
+              <li>
+                <a href={source.url}>{source.name}</a>
+                {source.doi && <> · DOI {source.doi}</>}
+                {source.pmid && <> · PMID {source.pmid}</>}
+              </li>
+            ))}
+          </ul>
+          {entry.data.claims.length > 0 && (
+            <ul>
+              {entry.data.claims.map((claim) => (
+                <li>
+                  {claim.text}{" "}
+                  <a href={entry.data.sources[claim.source].url}>Kaynak</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            {entry.data.author} · Sürüm {entry.data.version} ·{" "}
+            {entry.data.level}
+          </p>
+          <p>
+            Yayın {entry.data.published} · Güncelleme {entry.data.updated} ·
+            Kaynak doğrulama {entry.data.verified}
+          </p>
+          <p>
+            Klinik inceleme{" "}
+            {entry.data.review ? (
+              <a href={entry.data.review.reference}>
+                {entry.data.review.name} · {entry.data.review.date}
+              </a>
+            ) : (
+              "Kaynak okuması veya eğitim simülasyonu"
+            )}
+          </p>
+          <p class="note">
+            Kurum prosedürleri, hekim istemleri ve güncel üretici talimatları
+            uygulamada önceliklidir.
+          </p>
+        </div>
+      </article>
+    ) : (
+      <>
+        {kind === "scenarios" && (
+          <div class="toolbar">
+            <a class="button primary" href={base + "/ongoru/"}>
+              Cerrahi öngörü simülatörü
+            </a>
+          </div>
+        )}
+        <EntryCards entries={entries} />
+        {["instruments", "sutures"].includes(kind) && entries.length >= 2 && (
+          <Compare entries={entries} />
+        )}
+      </>
+    )}
+  </div>
+  <script>
+    import { activity, load, save } from "../../lib/progress";
+    const article = document.querySelector<HTMLElement>("[data-id]");
+    if (article?.dataset.id) {
+      const id = article.dataset.id;
+      const state = load();
+      state.last = id;
+      save(state);
+      function toggle(
+        button: HTMLButtonElement,
+        key: "read" | "favorites",
+        labels: [string, string],
+      ) {
+        function display() {
+          const found = state[key].includes(id);
+          button.textContent = labels[Number(found)];
+          button.setAttribute("aria-pressed", String(found));
+        }
+        display();
+        button.addEventListener("click", () => {
+          state[key] = state[key].includes(id)
+            ? state[key].filter((value) => value !== id)
+            : [...state[key], id];
+          if (key === "read") activity(state);
+          if (save(state)) display();
+          else button.textContent = "Tarayıcı kaydı kullanılamıyor.";
+        });
+      }
+      const fav = document.querySelector<HTMLButtonElement>("#favorite");
+      if (fav)
+        toggle(fav, "favorites", ["Favoriye ekle", "Favorilerden çıkar"]);
+      const done = document.querySelector<HTMLButtonElement>("#complete");
+      if (done)
+        toggle(done, "read", ["Tamamlandı olarak işaretle", "Tamamlandı ✓"]);
+      document.querySelector("#reading")?.addEventListener("click", (event) => {
+        const active = document.body.classList.toggle("reading");
+        (event.currentTarget as HTMLButtonElement).setAttribute(
+          "aria-pressed",
+          String(active),
+        );
+      });
+    }
+  </script>
+</Layout>

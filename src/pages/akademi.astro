@@ -1,0 +1,49 @@
+---
+import Layout from "../layouts/Layout.astro";
+import EntryCards from "../components/EntryCards.astro";
+import { catalog, labels, base } from "../lib/content";
+const entries = await catalog();
+const categories = [
+  "theory",
+  "practical-tips",
+  "table-management",
+  "scenarios",
+  "devices",
+  "positioning",
+  "draping",
+  "glossary",
+] as const;
+---
+
+<Layout title="Eğitim Akademisi" active="academy">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Eğitim Akademisi</h1>
+        <p>Kaynak okumaları, öğrenme alıştırmaları ve uygulama senaryoları.</p>
+      </div>
+    </section>
+    <div class="toolbar">
+      <a class="button primary" href={base + "/sinav/"}>
+        Mini sınav ve tekrar kartları
+      </a>
+      <a class="button" href={base + "/simulator/"}>
+        Masa simülatörü
+      </a>
+    </div>
+    {categories.map((kind) => {
+      const items = entries.filter((e) => e.collection === kind);
+      return (
+        items.length > 0 && (
+          <section class="section">
+            <div class="section-head">
+              <h2>{labels[kind]}</h2>
+              <a href={base + "/atlas/" + kind + "/"}>Tümünü aç</a>
+            </div>
+            <EntryCards entries={items} />
+          </section>
+        )
+      );
+    })}
+  </div>
+</Layout>

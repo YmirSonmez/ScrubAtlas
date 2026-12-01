@@ -1,0 +1,202 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { base } from "../lib/content";
+import questions from "../../data/quiz.json";
+---
+
+<Layout title="Mini Sınavlar" active="quiz">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Mini Sınavlar</h1>
+        <p>
+          Yanıtları kaynaklarıyla inceleyin ve tekrar günlerinizi planlayın.
+        </p>
+      </div>
+    </section>
+    <div class="toolbar">
+      <button class="button primary" data-mode="daily">
+        Günlük mini sınav
+      </button>
+      <button class="button" data-mode="wrong">
+        Yanlışlarım
+      </button>
+      <button class="button" data-mode="starred">
+        Favori sorular
+      </button>
+      <button class="button" data-mode="due">
+        Günlük tekrar kartları
+      </button>
+    </div>
+    <div class="toolbar">
+      <a class="textlink" href={base + "/eslestirme/"}>
+        Alet ve sütür eşleştirme
+      </a>
+      <a class="textlink" href={base + "/ongoru/"}>
+        Cerrahi öngörü
+      </a>
+    </div>
+    <div id="quiz" data-questions={JSON.stringify(questions)}>
+      <p id="quiz-info" class="note" role="status"></p>
+      <section class="panel" id="question-panel" hidden>
+        <h2 id="prompt"></h2>
+        <div id="options" class="toolbar"></div>
+        <div id="feedback" class="prose" aria-live="polite"></div>
+        <div class="toolbar">
+          <button id="star" class="button" aria-pressed="false">
+            Favoriye ekle
+          </button>
+          <button id="next" class="button primary" hidden>
+            Sonraki
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+    import { load, save, day, activity } from "../lib/progress";
+    type Question = {
+      id: string;
+      topic: string;
+      prompt: string;
+      options: string[];
+      correct: number;
+      reason: string;
+      source: string;
+    };
+    const root = document.querySelector<HTMLElement>("#quiz")!;
+    const bank = JSON.parse(root.dataset.questions || "[]") as Question[];
+    const info = document.querySelector("#quiz-info")!,
+      panel = document.querySelector<HTMLElement>("#question-panel")!;
+    const options = document.querySelector("#options")!,
+      feedback = document.querySelector("#feedback")!;
+    const next = document.querySelector<HTMLButtonElement>("#next")!,
+      star = document.querySelector<HTMLButtonElement>("#star")!;
+    const state = load();
+    let queue: Question[] = [],
+      index = 0,
+      total = 0,
+      mode = "daily";
+    function draw() {
+      const question = queue[index];
+      panel.hidden = !question;
+      next.hidden = true;
+      feedback.replaceChildren();
+      options.replaceChildren();
+      if (!question) {
+        info.textContent = queue.length
+          ? total + " / " + queue.length + " doğru yanıt."
+          : "Bu listede çalışılacak soru bulunmuyor.";
+        return;
+      }
+      const item = question;
+      info.textContent = index + 1 + " / " + queue.length + " · " + item.topic;
+      document.querySelector("#prompt")!.textContent = item.prompt;
+      const marked = state.starred.includes(item.id);
+      star.textContent = marked ? "Favorilerden çıkar" : "Favoriye ekle";
+      star.setAttribute("aria-pressed", String(marked));
+      function explain() {
+        feedback.textContent = item.reason + " ";
+        const link = document.createElement("a");
+        link.href = item.source;
+        link.textContent = "Kaynak";
+        feedback.append(link);
+      }
+      function answer(correct: boolean) {
+        total += Number(correct);
+        activity(state);
+        for (const button of options.querySelectorAll("button"))
+          button.disabled = true;
+        explain();
+        feedback.prepend(correct ? "Doğru. " : "Tekrar inceleyin. ");
+        const score = state.answers[item.topic] ?? { correct: 0, total: 0 };
+        score.correct += Number(correct);
+        score.total++;
+        state.answers[item.topic] = score;
+        state.wrong = correct
+          ? state.wrong.filter((id) => id !== item.id)
+          : [...new Set([...state.wrong, item.id])];
+        const box = correct
+          ? Math.min(4, (state.cards[item.id]?.box ?? 0) + 1)
+          : 0;
+        state.cards[item.id] = {
+          box,
+          due: day(Date.now() + [1, 2, 4, 8, 16][box] * 86400000),
+        };
+        save(state);
+        next.hidden = false;
+      }
+      function button(label: string, action: () => void) {
+        const el = document.createElement("button");
+        el.className = "button";
+        el.textContent = label;
+        el.addEventListener("click", action);
+        options.append(el);
+      }
+      if (mode === "due")
+        button("Yanıtı göster", () => {
+          options.replaceChildren();
+          explain();
+          button("Tekrar gerekli", () => answer(false));
+          button("Hatırladım", () => answer(true));
+        });
+      else
+        item.options.forEach((value, i) =>
+          button(value, () => answer(i === item.correct)),
+        );
+    }
+    function start(selected: string) {
+      mode = selected;
+      index = 0;
+      total = 0;
+      const pivot =
+        Math.floor((Date.now() + 10800000) / 86400000) % bank.length;
+      const rotated = [...bank.slice(pivot), ...bank.slice(0, pivot)];
+      queue =
+        mode === "wrong"
+          ? rotated.filter((q) => state.wrong.includes(q.id))
+          : mode === "starred"
+            ? rotated.filter((q) => state.starred.includes(q.id))
+            : mode === "due"
+              ? rotated.filter(
+                  (q) => !state.cards[q.id] || state.cards[q.id].due <= day(),
+                )
+              : rotated.slice(0, 3);
+      for (const button of document.querySelectorAll<HTMLButtonElement>(
+        "[data-mode]",
+      ))
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.mode === mode),
+        );
+      draw();
+    }
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "[data-mode]",
+    ))
+      button.addEventListener("click", () =>
+        start(button.dataset.mode || "daily"),
+      );
+    next.addEventListener("click", () => {
+      index++;
+      if (mode === "daily" && index === queue.length) {
+        state.quizzes++;
+        save(state);
+      }
+      draw();
+      if (!panel.hidden) panel.querySelector("button")?.focus();
+    });
+    star.addEventListener("click", () => {
+      const id = queue[index].id;
+      const marked = state.starred.includes(id);
+      state.starred = marked
+        ? state.starred.filter((value) => value !== id)
+        : [...state.starred, id];
+      if (save(state)) {
+        star.textContent = marked ? "Favoriye ekle" : "Favorilerden çıkar";
+        star.setAttribute("aria-pressed", String(!marked));
+      }
+    });
+    start("daily");
+  </script>
+</Layout>

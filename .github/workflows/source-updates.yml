@@ -1,0 +1,37 @@
+name: Check Source Updates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 6 * * 3'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/source-baseline.json
+          key: source-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-baseline-
+      - run: |
+          if test -f /tmp/source-baseline.json; then
+            python scripts/audit.py updates --baseline /tmp/source-baseline.json --output /tmp/source-updates.json
+          else
+            python scripts/audit.py updates --output /tmp/source-updates.json
+          fi
+          cp /tmp/source-updates.json /tmp/source-baseline.json
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/source-baseline.json
+          key: source-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: source-updates
+          path: /tmp/source-updates.json
+          if-no-files-found: error

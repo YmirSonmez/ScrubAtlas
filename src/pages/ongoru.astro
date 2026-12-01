@@ -1,0 +1,107 @@
+---
+import Layout from "../layouts/Layout.astro";
+import scenarios from "../../data/scenarios.json";
+---
+
+<Layout title="Cerrahi Öngörü" active="scenarios">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Cerrahi Öngörü</h1>
+        <p>
+          Ekip iletişimi ve hazırlık kararlarını eğitim senaryolarında deneyin.
+        </p>
+      </div>
+    </section>
+    <div class="toolbar">
+      <label for="scenario-choice">Senaryo</label>
+      <select class="field" id="scenario-choice">
+        {scenarios.map((item) => (
+          <option value={item.id}>{item.title}</option>
+        ))}
+      </select>
+    </div>
+    {scenarios.map((item, index) => (
+      <form class="panel" data-scenario={item.id} hidden={index !== 0}>
+        <p class="eyebrow">{item.phase}</p>
+        <fieldset>
+          <legend>
+            <h2>{item.prompt}</h2>
+          </legend>
+          {item.options.map(([text, correct, reason], i) => (
+            <div class="scenario-choice">
+              <label>
+                <input
+                  type="checkbox"
+                  name={"answer-" + i}
+                  value={String(correct)}
+                />{" "}
+                {text}
+              </label>
+              <p class="note" data-reason hidden>
+                {reason}
+              </p>
+            </div>
+          ))}
+        </fieldset>
+        <div class="toolbar">
+          <button class="button primary" type="submit">
+            Yanıtları değerlendir
+          </button>
+          <button class="button" type="reset">
+            Tekrar dene
+          </button>
+        </div>
+        <p role="status" data-score></p>
+        <p>
+          <a class="textlink" href={item.source}>
+            {item.name}
+          </a>
+        </p>
+      </form>
+    ))}
+  </div>
+  <script>
+    import { activity, load, save } from "../lib/progress";
+    const chooser =
+      document.querySelector<HTMLSelectElement>("#scenario-choice")!;
+    const forms = [
+      ...document.querySelectorAll<HTMLFormElement>("[data-scenario]"),
+    ];
+    function select() {
+      for (const form of forms)
+        form.hidden = form.dataset.scenario !== chooser.value;
+    }
+    chooser.addEventListener("change", select);
+    for (const form of forms) {
+      const score = form.querySelector("[data-score]")!;
+      form.addEventListener("reset", () => {
+        score.textContent = "";
+        for (const reason of form.querySelectorAll<HTMLElement>(
+          "[data-reason]",
+        ))
+          reason.hidden = true;
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const inputs = [...form.querySelectorAll<HTMLInputElement>("input")];
+        if (inputs.every((input) => !input.checked)) {
+          score.textContent = "Değerlendirme için bir yanıt seçin.";
+          return;
+        }
+        const total = inputs.filter(
+          (input) => input.checked === (input.value === "true"),
+        ).length;
+        score.textContent =
+          total + " / " + inputs.length + " seçenek doğru değerlendirildi.";
+        for (const reason of form.querySelectorAll<HTMLElement>(
+          "[data-reason]",
+        ))
+          reason.hidden = false;
+        const state = load();
+        activity(state);
+        save(state);
+      });
+    }
+  </script>
+</Layout>

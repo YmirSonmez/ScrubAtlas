@@ -1,0 +1,140 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { catalog, href, base } from "../lib/content";
+const entries = await catalog();
+---
+
+<Layout title="Öğrenme ve Favoriler" active="progress">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <h1>Öğrenme ve Favoriler</h1>
+        <p>İlerlemeniz bu tarayıcıda saklanır.</p>
+      </div>
+    </section>
+    <div class="panel">
+      <p id="summary"></p>
+      <p id="scores" class="note"></p>
+      <a class="textlink" id="resume" hidden>
+        Kaldığım yerden devam et
+      </a>
+      <div class="toolbar">
+        <label for="goal">İçerik hedefi</label>
+        <input id="goal" type="number" class="field" min="1" max="100" />
+        <button id="save-goal" class="button">
+          Hedefi kaydet
+        </button>
+      </div>
+    </div>
+    <div class="panel" id="favoriler">
+      <h2>Favoriler</h2>
+      <p id="empty" class="note">
+        Favori içeriğiniz bulunmuyor.
+      </p>
+      <ul>
+        {entries.map((e) => (
+          <li data-entry={e.id} hidden>
+            <a class="textlink" href={href(e)}>
+              {e.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Öğrenme verisi</h2>
+      <div class="toolbar">
+        <button class="button" id="export">
+          JSON indir
+        </button>
+        <label for="import">JSON dosyasını seçin</label>
+        <input
+          class="field"
+          type="file"
+          id="import"
+          accept=".json,application/json"
+        />
+        <button class="button" id="restore">
+          Geri yükle ve değiştir
+        </button>
+      </div>
+      <p id="message" class="note" role="status"></p>
+    </div>
+    <a class="button primary" href={base + "/sinav/"}>
+      Günlük tekrar ve sınavlar
+    </a>
+  </div>
+  <script>
+    import { load, save, validate, streak } from "../lib/progress";
+    let state = load();
+    const goal = document.querySelector<HTMLInputElement>("#goal")!;
+    const message = document.querySelector("#message")!;
+    function draw() {
+      const summary = document.querySelector("#summary")!;
+      summary.textContent =
+        state.read.length +
+        " / " +
+        state.goal +
+        " tamamlanan içerik · " +
+        state.quizzes +
+        " sınav · " +
+        streak(state.days) +
+        " günlük seri";
+      const scores = document.querySelector("#scores")!;
+      scores.textContent = Object.entries(state.answers)
+        .map(
+          ([topic, value]) => topic + " " + value.correct + "/" + value.total,
+        )
+        .join(" · ");
+      const cards = [...document.querySelectorAll<HTMLElement>("[data-entry]")];
+      for (const card of cards)
+        card.hidden = !state.favorites.includes(card.dataset.entry || "");
+      const empty = document.querySelector<HTMLElement>("#empty")!;
+      empty.hidden = cards.some((card) => !card.hidden);
+      const resume = document.querySelector<HTMLAnchorElement>("#resume")!;
+      const last = cards
+        .find((card) => card.dataset.entry === state.last)
+        ?.querySelector("a");
+      resume.hidden = !last;
+      if (last) resume.href = last.href;
+      goal.value = String(state.goal);
+    }
+    document.querySelector("#save-goal")?.addEventListener("click", () => {
+      if (!goal.reportValidity() || !goal.value) return;
+      state.goal = Number(goal.value);
+      message.textContent = save(state)
+        ? "Hedef kaydedildi."
+        : "Tarayıcı kaydı kullanılamıyor.";
+      draw();
+    });
+    document.querySelector("#export")?.addEventListener("click", () => {
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(state, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "scrubatlas-ogrenme.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.querySelector("#restore")?.addEventListener("click", async () => {
+      try {
+        const file =
+          document.querySelector<HTMLInputElement>("#import")?.files?.[0];
+        if (!file || file.size > 2000000)
+          throw Error("En fazla 2 MB boyutunda bir JSON dosyası seçin.");
+        const candidate = validate(JSON.parse(await file.text()));
+        if (!save(candidate)) throw Error("Tarayıcı kaydı kullanılamıyor.");
+        state = candidate;
+        draw();
+        message.textContent = "Öğrenme verisi geri yüklendi.";
+      } catch (error) {
+        message.textContent =
+          error instanceof Error ? error.message : "Dosya okunamadı.";
+      }
+    });
+    draw();
+  </script>
+</Layout>

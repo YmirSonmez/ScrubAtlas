@@ -1,0 +1,8 @@
+# Repository owner maintains the publication gate and designates qualified reviewers.
+/.github/ @YmirSonmez
+/scripts/ @YmirSonmez
+/src/lib/schema.ts @YmirSonmez
+/src/content.config.ts @YmirSonmez
+/data/clinical-reviewers.json @YmirSonmez
+/content/ @YmirSonmez
+/editorial/ @YmirSonmez

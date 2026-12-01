@@ -1,0 +1,19 @@
+name: Check Dependencies
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 8 * * 5'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm outdated || test "$?" = 1

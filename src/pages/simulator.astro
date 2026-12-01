@@ -1,0 +1,233 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { levels, zones } from "../lib/simulator";
+import { icons } from "../lib/navigation";
+---
+
+<Layout title="Masa Simülatörü" active="simulator">
+  <div class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">İNTERAKTİF UYGULAMA</p>
+        <h1>Masa Simülatörü</h1>
+        <p>
+          Karışık set selesini ayıklayın, konumları değerlendirin ve geri
+          bildirim alın.
+        </p>
+      </div>
+    </section>
+    <div class="panel">
+      <p>
+        Bir aleti sürükleyin veya alete dokunup hedef alanı seçin. Klavye ile
+        alet ve alan düğmelerini kullanabilirsiniz.
+      </p>
+      <p class="note">
+        Konumlar bir eğitim senaryosuna aittir. Gerçek yerleşimi vaka, set, ekip
+        tercihleri ve kurum prosedürü belirler.
+      </p>
+      <div class="toolbar">
+        <label for="level">Zorluk</label>
+        <select class="field" id="level">
+          {levels.map((name, i) => (
+            <option value={i}>{name}</option>
+          ))}
+        </select>
+        <button id="reset" class="button">
+          Yeniden başlat
+        </button>
+        <button id="evaluate" class="button primary">
+          Yerleşimi değerlendir
+        </button>
+      </div>
+      <p id="sim-status" class="note" role="status"></p>
+    </div>
+    <div class="sim-board">
+      {zones.map(([zone, label]) => (
+        <section
+          class:list={["panel", "zone", zone === "tray" && "tray"]}
+          data-zone={zone}
+          aria-label={label}
+        >
+          <h2>
+            <span set:html={icons.grid} />
+            {label}
+          </h2>
+          <button
+            class="button zone-target"
+            data-target={zone}
+            aria-label={label + " alanına taşı"}
+          >
+            Bu alana taşı
+          </button>
+          <div class="sim-items" data-items={zone}></div>
+        </section>
+      ))}
+    </div>
+    <div class="panel" id="sim-result" hidden tabindex="-1">
+      <h2>Değerlendirme</h2>
+      <p id="sim-score"></p>
+      <ul id="sim-tips"></ul>
+    </div>
+  </div>
+  <script>
+    import { task, evaluate, zones, type Zone } from "../lib/simulator";
+    import { activity, load, save } from "../lib/progress";
+    const level = document.querySelector<HTMLSelectElement>("#level")!;
+    const status = document.querySelector("#sim-status")!;
+    const result = document.querySelector<HTMLElement>("#sim-result")!;
+    const placement = new Map<string, Zone>();
+    let selected = "",
+      levelItems = task(0);
+    function refresh() {
+      for (const [zone] of zones) {
+        const list = document.querySelector('[data-items="' + zone + '"]')!;
+        list.replaceChildren();
+        for (const item of levelItems.filter(
+          (i) => placement.get(i.id) === zone,
+        )) {
+          const button = document.createElement("button");
+          button.className = "button sim-item";
+          button.draggable = true;
+          button.textContent = item.name;
+          button.dataset.item = item.id;
+          button.setAttribute("aria-pressed", String(item.id === selected));
+          button.addEventListener("click", () => selectItem(item.id));
+          button.addEventListener("dragstart", (event) => {
+            selected = item.id;
+            event.dataTransfer?.setData("text/plain", item.id);
+          });
+          addTouchDrag(button, item.id);
+          list.append(button);
+        }
+      }
+    }
+    function addTouchDrag(button: HTMLButtonElement, id: string) {
+      let origin: { x: number; y: number } | undefined;
+      let highlighted: HTMLElement | null = null;
+      function clear() {
+        highlighted?.classList.remove("drag-over");
+        highlighted = null;
+        origin = undefined;
+      }
+      function zoneAt(event: PointerEvent) {
+        return (
+          document
+            .elementFromPoint(event.clientX, event.clientY)
+            ?.closest<HTMLElement>("[data-zone]") || null
+        );
+      }
+      button.addEventListener("pointerdown", (event) => {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen")
+          return;
+        origin = { x: event.clientX, y: event.clientY };
+        button.setPointerCapture(event.pointerId);
+      });
+      button.addEventListener("pointermove", (event) => {
+        if (
+          !origin ||
+          Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 12
+        )
+          return;
+        highlighted?.classList.remove("drag-over");
+        highlighted = zoneAt(event);
+        highlighted?.classList.add("drag-over");
+      });
+      button.addEventListener("pointerup", (event) => {
+        if (!origin) return;
+        const target =
+          Math.hypot(event.clientX - origin.x, event.clientY - origin.y) >= 12
+            ? zoneAt(event)
+            : null;
+        clear();
+        if (target?.dataset.zone) {
+          event.preventDefault();
+          move(id, target.dataset.zone as Zone);
+        }
+      });
+      button.addEventListener("pointercancel", clear);
+    }
+    function selectItem(id: string) {
+      selected = id;
+      document
+        .querySelectorAll("[data-item]")
+        .forEach((button) =>
+          button.setAttribute(
+            "aria-pressed",
+            String((button as HTMLElement).dataset.item === id),
+          ),
+        );
+      status.textContent =
+        "Seçilen alet: " +
+        levelItems.find((item) => item.id === id)?.name +
+        ". Hedef alanı seçin.";
+    }
+    function move(id: string, zone: Zone) {
+      if (!placement.has(id)) return;
+      placement.set(id, zone);
+      selected = "";
+      refresh();
+      result.hidden = true;
+      status.textContent =
+        levelItems.find((item) => item.id === id)?.name +
+        " → " +
+        zones.find((z) => z[0] === zone)?.[1];
+      document
+        .querySelector<HTMLButtonElement>('[data-item="' + id + '"]')
+        ?.focus();
+    }
+    for (const section of document.querySelectorAll<HTMLElement>(
+      "[data-zone]",
+    )) {
+      const zone = section.dataset.zone as Zone;
+      section.addEventListener("dragover", (event) => event.preventDefault());
+      section.addEventListener("drop", (event) => {
+        event.preventDefault();
+        move(event.dataTransfer?.getData("text/plain") || selected, zone);
+      });
+      section.querySelector("button")?.addEventListener("click", () => {
+        if (selected) move(selected, zone);
+        else status.textContent = "Önce bir alet seçin.";
+      });
+    }
+    function reset() {
+      levelItems = task(Number(level.value));
+      placement.clear();
+      for (const item of levelItems) placement.set(item.id, "tray");
+      selected = "";
+      result.hidden = true;
+      status.textContent =
+        levelItems.length + " alet yerleştirilmeyi bekliyor.";
+      refresh();
+    }
+    level.addEventListener("change", reset);
+    document.querySelector("#reset")?.addEventListener("click", reset);
+    document.querySelector("#evaluate")?.addEventListener("click", () => {
+      const { score, rows, mixed } = evaluate(levelItems, placement);
+      document.querySelector("#sim-score")!.textContent = score + " / 100 puan";
+      const list = document.querySelector("#sim-tips")!;
+      list.replaceChildren();
+      for (const label of [
+        ...rows
+          .filter((row) => !row.correct)
+          .map((row) => row.item.name + " — " + row.item.tip),
+        ...(mixed ? ["Hassas alet ile ağır alet aynı grupta."] : []),
+      ]) {
+        const item = document.createElement("li");
+        item.textContent = label;
+        list.append(item);
+      }
+      if (!list.children.length) {
+        const item = document.createElement("li");
+        item.textContent =
+          "Yerleşim, bu senaryonun bütün ölçütlerini karşılıyor.";
+        list.append(item);
+      }
+      const state = load();
+      activity(state);
+      save(state);
+      result.hidden = false;
+      result.focus();
+    });
+    reset();
+  </script>
+</Layout>

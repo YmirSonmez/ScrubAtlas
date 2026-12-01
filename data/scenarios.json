@@ -1,0 +1,52 @@
+[
+  {
+    "id": "sayim",
+    "title": "Çıkış öncesinde bekleyen sayım",
+    "phase": "Hasta ameliyathaneden ayrılmadan önce ekip kontrolü",
+    "prompt": "Simülasyonda sayım sonucu henüz doğrulanmadı. Ekibe hangi yanıtlar bu durumu açıkça aktarır? Uygun yanıtları seçin.",
+    "options": [
+      [
+        "Sayım doğrulaması sürüyor.",
+        true,
+        "Ekibin o anda bildiği durumu açıkça aktarır."
+      ],
+      [
+        "Sonuç doğrulandığında ekibi bilgilendireceğim.",
+        true,
+        "Bekleyen doğrulama ile tamamlanan sonucu birbirinden ayırır."
+      ],
+      [
+        "Kontrol listesini tamamlandı olarak kaydedelim.",
+        false,
+        "Simülasyonda tamamlanma doğrulanmış değildir."
+      ]
+    ],
+    "source": "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery",
+    "name": "WHO · Güvenli cerrahi"
+  },
+  {
+    "id": "yaklasim",
+    "title": "El cerrahisi için vaka öncesi görüşme",
+    "phase": "Set hazırlığı öncesi ekip görüşmesi",
+    "prompt": "Simülasyonda planlanan yaklaşım hakkında iki farklı bilgi aldınız. Hangi hazırlık adımları ekipte ortak bir plan oluşturmayı destekler?",
+    "options": [
+      [
+        "Planlanan yaklaşımı ekip görüşmesinde doğrulamak.",
+        true,
+        "AAOS okuması açık ve endoskopik yaklaşım terimlerini ayırır."
+      ],
+      [
+        "Kurumun vaka hazırlık belgesini ve ekipman tercihlerini kontrol etmek.",
+        true,
+        "Kurum ve ekip tercihleri, egzersizdeki hazırlık planını belirler."
+      ],
+      [
+        "Bütün vakalarda aynı setin kullanılacağını varsaymak.",
+        false,
+        "Vaka yaklaşımı ve ekip ihtiyaçları değişebilir."
+      ]
+    ],
+    "source": "https://www.orthoinfo.org/bodypart/hand-wrist/carpal-tunnel-syndrome/",
+    "name": "AAOS · Karpal tünel kaynağı"
+  }
+]
