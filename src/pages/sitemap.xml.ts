@@ -12,6 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
     "sinav/",
     "ongoru/",
     "eslestirme/",
+    "anatomi-3b/",
   ].map((path) => base + "/" + path);
   const entries = await catalog();
   for (const kind of new Set(entries.map((e) => e.collection)))

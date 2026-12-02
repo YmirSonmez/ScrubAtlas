@@ -81,6 +81,9 @@ const title = entry?.data.title || labels[kind];
           </nav>
         )}
         <div class="panel prose">
+          {entry.id === "procedures/karpal-tunel-kaynak" && (
+            <p><a class="button primary" href={base + "/anatomi-3b/"}>Karpal tüneli 3B incele</a></p>
+          )}
           <Content />
         </div>
         {entry.data.images.map((image) => (

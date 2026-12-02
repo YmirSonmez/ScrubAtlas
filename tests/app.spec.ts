@@ -171,3 +171,19 @@ test("desktop drag placement and matching exercise", async ({ page }) => {
   await form.getByRole("button", { name: "Kontrol et" }).click();
   await expect(form.getByRole("status")).toContainText("3 / 3 doğru");
 });
+
+test("3D anatomy opens from the case and renders layer and view changes", async ({ page }) => {
+  await page.goto("atlas/procedures/karpal-tunel-kaynak/");
+  await page.getByRole("link", { name: "Karpal tüneli 3B incele" }).click();
+  const canvas = page.locator("#carpal-model");
+  await expect(canvas).toBeVisible();
+  await page.getByRole("button", { name: "Tünel ağzı" }).click();
+  await expect(page.getByRole("button", { name: "Tünel ağzı" })).toHaveAttribute("aria-pressed", "true");
+  const withLigament = await canvas.screenshot();
+  await page.getByRole("checkbox", { name: "Enine karpal bağ" }).uncheck();
+  const withoutLigament = await canvas.screenshot();
+  expect(withoutLigament.equals(withLigament)).toBe(false);
+  await page.getByRole("radio", { name: /Planlanan ameliyat yaklaşımını/ }).check();
+  await page.getByRole("button", { name: "Yanıtı değerlendir" }).click();
+  await expect(page.locator("#anatomy-feedback")).toContainText("Doğru");
+});

@@ -1,0 +1,118 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { base } from "../lib/content";
+
+const layers = [
+  ["bones", "Karpal kemikler", "Tünelin tabanını ve yan sınırlarını oluşturan kemik yapılar.", "#e2ccb1"],
+  ["tendons", "Fleksör tendonlar", "Parmakları ve başparmağı büken kasların tünelden geçen dokuz tendonu.", "#57cbcc"],
+  ["nerve", "Median sinir", "Tünelde tendonların yüzeyelinde yer alan ve karpal tünel sendromunda basıya uğrayabilen sinir.", "#ffc74b"],
+  ["ligament", "Enine karpal bağ", "Tünelin avuç içi tarafındaki çatısı. Modelde alttaki yapıları görebilmeniz için yarı saydam.", "#ad93ff"],
+];
+---
+<Layout title="3B Karpal Tünel Simülasyonu" active="anatomy">
+  <div class="page">
+    <nav class="breadcrumbs" aria-label="Sayfa yolu"><a href={base+"/atlas/procedures/"}>Ameliyat Atlası</a> › <a href={base+"/atlas/procedures/karpal-tunel-kaynak/"}>Karpal tünel dersi</a></nav>
+    <section class="intro"><div><p class="eyebrow">ANATOMİ VE VAKA HAZIRLIĞI</p><h1>Karpal Tünel · 3B Simülasyon</h1><p>Bileğin avuç içi tarafındaki tüneli döndürün ve katmanları inceleyin.</p></div></section>
+    <div class="anatomy-grid">
+      <section class="panel anatomy-view" aria-label="Karpal tünel modeli">
+        <canvas id="carpal-model" aria-hidden="true"></canvas>
+        <p class="note" id="model-status" role="status" hidden>3B görüntü bu cihazda açılamadı. Anatomi şemasını ve katman açıklamalarını kullanabilirsiniz.</p>
+        <div id="model-fallback" hidden><svg viewBox="0 0 460 230" role="img" aria-label="Kesit şeması. Üstte mor bağ, altında sarı sinir ve turkuaz tendonlar. Krem kemikler tabanı ve yanları çevreler.">
+          <rect width="460" height="230" rx="12" fill="#101c2b"/>
+          <path d="M84 102 Q93 198 230 196 Q367 198 376 102" fill="none" stroke="#e2ccb1" stroke-width="27" stroke-linecap="round"/>
+          <path d="M83 94 Q230 35 377 94" fill="none" stroke="#ad93ff" stroke-width="18" stroke-linecap="round"/>
+          <ellipse cx="225" cy="98" rx="22" ry="12" fill="#ffc74b"/>
+          {[135,180,225,270,315].map((x) => <circle cx={x} cy="132" r="12" fill="#57cbcc"/>)}
+          {[160,205,250,295].map((x) => <circle cx={x} cy="163" r="12" fill="#57cbcc"/>)}
+        </svg></div>
+        <div class="toolbar" id="model-controls">
+          <button type="button" class="button" data-view="overview" aria-pressed="true">Eğik görünüm</button>
+          <button type="button" class="button" data-view="cross" aria-pressed="false">Tünel ağzı</button>
+          <button type="button" class="button" data-rotate="-1" aria-label="Modeli sola döndür">↺</button>
+          <button type="button" class="button" data-rotate="1" aria-label="Modeli sağa döndür">↻</button>
+          <button type="button" class="button" data-zoom="0.82" aria-label="Yakınlaştır">+</button>
+          <button type="button" class="button" data-zoom="1.22" aria-label="Uzaklaştır">−</button>
+        </div>
+        <p class="note" id="model-help">Sürükleyerek döndürün. Yakınlaşmak için tekerlek veya iki parmak kullanın. Şematik eğitim modeli, ölçekli hasta anatomisi içermez.</p>
+      </section>
+      <section class="panel">
+        <h2>Anatomi katmanları</h2>
+        <div id="model-layers">
+          {layers.map(([id,name,description,color]) => <div class="layer"><label><input type="checkbox" data-layer={id} checked/><span class="swatch" style={`--layer-color:${color}`}></span>{name}</label><p class="note">{description}</p></div>)}
+        </div>
+      </section>
+    </div>
+    <section class="panel prose">
+      <h2>Vaka · Karpal tünel gevşetme hazırlığı</h2>
+      <p>Ameliyat planında karpal tünel gevşetme yazıyor. Açık veya endoskopik yaklaşım henüz belirtilmemiş. Çatının altında kalan yapıları görmek için modelde enine karpal bağ katmanını kapatın.</p>
+      <form id="anatomy-case">
+        <fieldset>
+          <legend>Ekipman hazırlığını planlamadan önce hangi bilgiyi doğrularsınız?</legend>
+          <label class="answer"><input type="radio" name="choice" value="approach" required/> Planlanan ameliyat yaklaşımını ve ona ait hazırlık listesini.</label>
+          <label class="answer"><input type="radio" name="choice" value="color"/> Modelde median sinirin hangi renkte çizildiğini.</label>
+          <label class="answer"><input type="radio" name="choice" value="identical"/> Ameliyat adı aynı olduğu için iki yaklaşımın ekipmanının aynı olduğunu.</label>
+        </fieldset>
+        <button class="button primary" type="submit">Yanıtı değerlendir</button>
+        <p class="note" id="anatomy-feedback" role="status"></p>
+      </form>
+      <p><a href={base+"/atlas/procedures/karpal-tunel-kaynak/"}>Karpal tünel dersini aç</a> · <a href="https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/">Kaynak · AAOS OrthoInfo</a></p>
+    </section>
+  </div>
+</Layout>
+<style>
+  .anatomy-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(235px,1fr);gap:14px;align-items:start}
+  .anatomy-grid .panel{margin:0}
+  canvas,svg{display:block;width:100%;height:clamp(270px,46vw,470px);border-radius:10px;background:#101c2b}
+  canvas{touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .layer{border-top:1px solid var(--line);padding:12px 0 4px}
+  .layer label,.answer{display:flex;align-items:center;gap:8px}
+  .answer{margin:8px 0}
+  input{accent-color:var(--accent)}
+  .swatch{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;background:var(--layer-color)}
+  [data-view][aria-pressed=true]{border-color:var(--accent)}
+  @media(max-width:780px){.anatomy-grid{grid-template-columns:1fr}}
+</style>
+<script>
+  import { mountCarpalModel } from "../lib/carpal-model";
+  import { activity, load, save } from "../lib/progress";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("#carpal-model")!;
+  const layers = document.querySelectorAll<HTMLInputElement>("[data-layer]");
+  try {
+    const model = mountCarpalModel(canvas);
+    const views = document.querySelectorAll<HTMLButtonElement>("[data-view]");
+    for (const button of views) button.addEventListener("click", () => {
+      model.view(button.dataset.view === "cross" ? "cross" : "overview");
+      for (const view of views) view.setAttribute("aria-pressed", String(view === button));
+    });
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-rotate]")) button.addEventListener("click", () => model.rotate(Number(button.dataset.rotate)));
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) button.addEventListener("click", () => model.zoom(Number(button.dataset.zoom)));
+    for (const layer of layers) {
+      const name = layer.dataset.layer as Parameters<typeof model.setLayer>[0];
+      model.setLayer(name, layer.checked);
+      layer.addEventListener("change", () => model.setLayer(name, layer.checked));
+    }
+  } catch {
+    canvas.hidden = true;
+    document.querySelector("#model-help")?.setAttribute("hidden", "");
+    document.querySelector("#model-fallback")?.removeAttribute("hidden");
+    document.querySelector("#model-status")?.removeAttribute("hidden");
+    document.querySelector("#model-controls")?.setAttribute("hidden", "");
+    for (const layer of layers) layer.disabled = true;
+  }
+
+  const form = document.querySelector<HTMLFormElement>("#anatomy-case")!;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const correct = new FormData(form).get("choice") === "approach";
+    document.querySelector("#anatomy-feedback")!.textContent = correct
+      ? "Doğru. Planlanan yaklaşım, görüntüleme ve hazırlık ekipmanını etkileyebilir. Ekip, yaklaşımı ve ilgili listeyi birlikte doğrular."
+      : "Tekrar deneyin. Hazırlık listesini değiştirebilecek bilgiye odaklanın.";
+    if (correct) {
+      const state = load();
+      activity(state);
+      save(state);
+    }
+  });
+</script>

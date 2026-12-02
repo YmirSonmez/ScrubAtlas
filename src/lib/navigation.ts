@@ -52,6 +52,7 @@ export const groups: { title: string; items: Item[] }[] = [
       ["academy", "Eğitim Akademisi", "book", "/akademi/"],
       ["table-management", "Masa Yönetimi", "grid", "/atlas/table-management/"],
       ["simulator", "Masa Simülatörü", "grid", "/simulator/"],
+      ["anatomy", "3B Anatomi Simülasyonu", "layers", "/anatomi-3b/"],
       ["scenarios", "Klinik Senaryolar", "shield", "/atlas/scenarios/"],
       ["quiz", "Mini Sınavlar", "bolt", "/sinav/"],
     ],
