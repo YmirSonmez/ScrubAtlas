@@ -217,3 +217,18 @@ test("anatomy case responds to decisions, model deformation and reset", async ({
   await page.getByRole("button", { name: "Yeniden başlat" }).click();
   await expect(page.getByRole("radio", { name: /Planlanan ameliyat yaklaşımını/ })).not.toBeChecked();
 });
+
+test("human hand loads first and switches to the anatomy view", async ({ page }) => {
+  await page.goto("anatomi-3b/");
+  const exterior = page.getByRole("button", { name: "El ve bilek" });
+  await expect(exterior).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#model-view-note")).toContainText("Yeşil halka");
+  const canvas = page.locator("#carpal-model");
+  const skin = await canvas.screenshot();
+  const anatomy = page.getByRole("button", { name: "İç anatomi" });
+  await anatomy.click();
+  await expect(anatomy).toHaveAttribute("aria-pressed", "true");
+  expect((await canvas.screenshot()).equals(skin)).toBe(false);
+  await exterior.click();
+  await expect(exterior).toHaveAttribute("aria-pressed", "true");
+});

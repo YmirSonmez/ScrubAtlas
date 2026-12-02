@@ -27,7 +27,8 @@ const layers = [
           {[160,205,250,295].map((x) => <circle cx={x} cy="163" r="12" fill="#57cbcc"/>)}
         </svg></div>
         <div class="toolbar" id="model-controls">
-          <button type="button" class="button" data-view="overview" aria-pressed="true">Eğik görünüm</button>
+          <button type="button" class="button" data-view="human" aria-pressed="false" disabled>El ve bilek</button>
+          <button type="button" class="button" data-view="overview" aria-pressed="true">İç anatomi</button>
           <button type="button" class="button" data-view="cross" aria-pressed="false">Tünel ağzı</button>
           <button type="button" class="button" data-rotate="-1" aria-label="Modeli sola döndür">↺</button>
           <button type="button" class="button" data-rotate="1" aria-label="Modeli sağa döndür">↻</button>
@@ -35,6 +36,8 @@ const layers = [
           <button type="button" class="button" data-zoom="1.22" aria-label="Uzaklaştır">−</button>
         </div>
         <p class="note" id="model-help">Sürükleyerek döndürün, yapıya dokunarak seçin. Tekerlek veya iki parmakla yakınlaşın.</p>
+        <p class="note" id="model-view-note" role="status">İç anatomi görünümü.</p>
+        <p class="note">El yüzeyi · <a class="textlink" href="https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets">WebXR Input Profiles</a> · <a class="textlink" href={base+"/models/webxr-hand-LICENSE.txt"}>MIT lisansı</a></p>
       </section>
       <section class="panel">
         <h2>Anatomi katmanları</h2>
@@ -103,7 +106,7 @@ const layers = [
   @media(max-width:780px){.anatomy-grid{grid-template-columns:1fr}}
 </style>
 <script>
-  import { mountCarpalModel, type AnatomyLayer } from "../lib/carpal-model";
+  import { mountCarpalModel, type AnatomyLayer, type ModelView } from "../lib/carpal-model";
   import { advanceCase, answerCase, carpalSteps, startCase } from "../lib/anatomy-case";
   import { activity, load, save } from "../lib/progress";
 
@@ -120,6 +123,27 @@ const layers = [
   let state = startCase();
   let model: ReturnType<typeof mountCarpalModel> | undefined;
 
+  const views = document.querySelectorAll<HTMLButtonElement>("[data-view]");
+  const exteriorButton = document.querySelector<HTMLButtonElement>('[data-view="human"]')!;
+  const viewNote = document.querySelector<HTMLElement>("#model-view-note")!;
+  let shownView: ModelView = "overview";
+  let viewRequested = false;
+
+  function changeView(mode: ModelView) {
+    viewRequested = true;
+    shownView = mode;
+    model?.view(mode);
+    for (const button of views) button.setAttribute("aria-pressed", String(button.dataset.view === mode));
+    viewNote.textContent = mode === "human"
+      ? "Yeşil halka, bilekte incelenen bölgenin yaklaşık konumunu gösterir."
+      : mode === "cross" ? "Tünel ağzından görünüm." : "İç anatomi görünümü.";
+  }
+
+  function showAnatomy() {
+    viewRequested = true;
+    if (shownView === "human") changeView("overview");
+  }
+
   function select(name: AnatomyLayer) {
     model?.select(name);
     for (const button of selectors) button.setAttribute("aria-pressed", String(button.dataset.select === name));
@@ -131,20 +155,27 @@ const layers = [
 
   try {
     model = mountCarpalModel(canvas, select);
-    const views = document.querySelectorAll<HTMLButtonElement>("[data-view]");
-    for (const button of views) button.addEventListener("click", () => {
-      model?.view(button.dataset.view === "cross" ? "cross" : "overview");
-      for (const view of views) view.setAttribute("aria-pressed", String(view === button));
+    for (const button of views) button.addEventListener("click", () => changeView(button.dataset.view as ModelView));
+    const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+    model.loadExterior(base + "/models/webxr-left-hand.glb").then(() => {
+      exteriorButton.disabled = false;
+      if (!viewRequested) changeView("human");
+    }).catch(() => {
+      viewNote.textContent = "El yüzeyi yüklenemedi. İç anatomi görüntüsü kullanılabilir.";
     });
     for (const button of document.querySelectorAll<HTMLButtonElement>("[data-rotate]")) button.addEventListener("click", () => model?.rotate(Number(button.dataset.rotate)));
     for (const button of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) button.addEventListener("click", () => model?.zoom(Number(button.dataset.zoom)));
     for (const layer of layers) {
       const name = layer.dataset.layer as AnatomyLayer;
       model.setLayer(name, layer.checked);
-      layer.addEventListener("change", () => model?.setLayer(name, layer.checked));
+      layer.addEventListener("change", () => {
+        showAnatomy();
+        model?.setLayer(name, layer.checked);
+      });
     }
     const pressure = document.querySelector<HTMLInputElement>("#pressure")!;
     pressure.addEventListener("input", () => {
+      showAnatomy();
       const level = Number(pressure.value);
       model?.pressure(level / 2);
       document.querySelector("#pressure-value")!.textContent = ["Başlangıç", "Orta görsel bası", "Belirgin görsel bası"][level];
@@ -156,10 +187,12 @@ const layers = [
     document.querySelector("#model-status")?.removeAttribute("hidden");
     document.querySelector("#model-controls")?.setAttribute("hidden", "");
     document.querySelector("#pressure-controls")?.setAttribute("hidden", "");
+    viewNote.hidden = true;
     for (const layer of layers) layer.disabled = true;
   }
 
   for (const button of selectors) button.addEventListener("click", () => {
+    showAnatomy();
     const name = button.dataset.select as AnatomyLayer;
     const layer = [...layers].find((input) => input.dataset.layer === name);
     if (layer && model) {

@@ -4,6 +4,8 @@ import {
   CatmullRomCurve3,
   Raycaster,
   TubeGeometry,
+  TorusGeometry,
+  MeshBasicMaterial,
   Vector2,
   Color,
   PlaneGeometry,
@@ -17,7 +19,10 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { loadHumanHand } from "./human-hand";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+export type ModelView = "human" | "overview" | "cross";
 
 export type AnatomyLayer = "bones" | "tendons" | "nerve" | "ligament";
 
@@ -38,7 +43,11 @@ export function mountCarpalModel(canvas: HTMLCanvasElement, onSelect: (layer: An
     nerve: new Group(),
     ligament: new Group(),
   };
-  scene.add(...Object.values(layers));
+  const anatomy = new Group();
+  anatomy.add(...Object.values(layers));
+  const exterior = new Group();
+  exterior.visible = false;
+  scene.add(anatomy, exterior);
 
   function add<T extends Mesh>(group: import("three").Object3D, mesh: T, x: number, y: number, z: number) {
     mesh.position.set(x, y, z);
@@ -112,8 +121,19 @@ export function mountCarpalModel(canvas: HTMLCanvasElement, onSelect: (layer: An
   scene.add(rim);
 
   const draw = () => renderer.render(scene, camera);
-  function view(mode: "overview" | "cross") {
-    camera.position.copy(mode === "cross" ? new Vector3(0, 1.15, 10) : new Vector3(6, 5, 8.5));
+  let currentView: ModelView = "overview";
+  function view(mode: ModelView) {
+    if (mode === "human" && !exterior.children.length) return;
+    currentView = mode;
+    exterior.visible = mode === "human";
+    anatomy.visible = mode !== "human";
+    controls.maxDistance = mode === "human" ? 34 : 19;
+    controls.target.set(0, 0, mode === "human" ? 3.15 : 0);
+    camera.position.copy(
+      mode === "human" ? new Vector3(3.9, 16, 8)
+        : mode === "cross" ? new Vector3(0, 1.15, 10)
+          : new Vector3(6, 5, 8.5),
+    );
     controls.update();
     draw();
   }
@@ -140,7 +160,7 @@ export function mountCarpalModel(canvas: HTMLCanvasElement, onSelect: (layer: An
     pointerStart = new Vector2(event.clientX, event.clientY);
   });
   canvas.addEventListener("pointerup", (event) => {
-    if (!event.isPrimary || !pointerStart || multitouch) return;
+    if (currentView === "human" || !event.isPrimary || !pointerStart || multitouch) return;
     const distance = pointerStart.distanceTo(new Vector2(event.clientX, event.clientY));
     pointerStart = undefined;
     if (distance > 6) return;
@@ -157,6 +177,15 @@ export function mountCarpalModel(canvas: HTMLCanvasElement, onSelect: (layer: An
 
   return {
     view,
+    async loadExterior(url: string) {
+      exterior.add(await loadHumanHand(url));
+      const marker = add(exterior, new Mesh(
+        new TorusGeometry(0.52, 0.032, 10, 42),
+        new MeshBasicMaterial({ color: "#54e5c8", depthTest: false }),
+      ), 0.02, 0.98, 0.22);
+      marker.rotation.x = -Math.PI / 2;
+      marker.renderOrder = 2;
+    },
     select(name: AnatomyLayer | null) {
       for (const [id, group] of Object.entries(layers)) {
         group.traverse((object) => {
