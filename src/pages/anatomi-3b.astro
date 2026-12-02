@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { base } from "../lib/content";
+import { carpalSteps } from "../lib/anatomy-case";
 
 const layers = [
   ["bones", "Karpal kemikler", "Tünelin tabanını ve yan sınırlarını oluşturan kemik yapılar.", "#e2ccb1"],
@@ -12,7 +13,7 @@ const layers = [
 <Layout title="3B Karpal Tünel Simülasyonu" active="anatomy">
   <div class="page">
     <nav class="breadcrumbs" aria-label="Sayfa yolu"><a href={base+"/atlas/procedures/"}>Ameliyat Atlası</a> › <a href={base+"/atlas/procedures/karpal-tunel-kaynak/"}>Karpal tünel dersi</a></nav>
-    <section class="intro"><div><p class="eyebrow">ANATOMİ VE VAKA HAZIRLIĞI</p><h1>Karpal Tünel · 3B Simülasyon</h1><p>Bileğin avuç içi tarafındaki tüneli döndürün ve katmanları inceleyin.</p></div></section>
+    <section class="intro"><div><p class="eyebrow">ANATOMİ VE VAKA HAZIRLIĞI</p><h1>Karpal Tünel · 3B Simülasyon</h1><p>Bileğin avuç içi tarafındaki yapıları inceleyin, sinir basısını karşılaştırın ve vakayı tamamlayın.</p></div></section>
     <div class="anatomy-grid">
       <section class="panel anatomy-view" aria-label="Karpal tünel modeli">
         <canvas id="carpal-model" aria-hidden="true"></canvas>
@@ -33,28 +34,48 @@ const layers = [
           <button type="button" class="button" data-zoom="0.82" aria-label="Yakınlaştır">+</button>
           <button type="button" class="button" data-zoom="1.22" aria-label="Uzaklaştır">−</button>
         </div>
-        <p class="note" id="model-help">Sürükleyerek döndürün. Yakınlaşmak için tekerlek veya iki parmak kullanın. Şematik eğitim modeli, ölçekli hasta anatomisi içermez.</p>
+        <p class="note" id="model-help">Sürükleyerek döndürün, yapıya dokunarak seçin. Tekerlek veya iki parmakla yakınlaşın.</p>
       </section>
       <section class="panel">
         <h2>Anatomi katmanları</h2>
         <div id="model-layers">
-          {layers.map(([id,name,description,color]) => <div class="layer"><label><input type="checkbox" data-layer={id} checked/><span class="swatch" style={`--layer-color:${color}`}></span>{name}</label><p class="note">{description}</p></div>)}
+          {layers.map(([id,name,description,color]) =>
+            <div class="layer">
+              <div class="layer-controls">
+                <label><input type="checkbox" data-layer={id} checked/><span class="swatch" style={`--layer-color:${color}`}></span>{name}</label>
+                <button type="button" class="button" data-select={id} aria-pressed="false" aria-label={name + " yapısını seç"}>Seç</button>
+              </div>
+              <p class="note">{description}</p>
+            </div>
+          )}
         </div>
+        <p class="note" id="model-selection" role="status">Bir yapı seçin.</p>
+        <fieldset id="pressure-controls">
+          <legend>Median sinir basısı</legend>
+          <label for="pressure">Görsel bası düzeyi <output id="pressure-value" for="pressure">Başlangıç</output></label>
+          <input id="pressure" type="range" min="0" max="2" step="1" value="0"/>
+          <p class="note">Bası arttıkça sinirin tünel içindeki kısmı şematik olarak yassılaşır. Düzeyler klinik ölçüm veya hastalık evresi ifade etmez.</p>
+        </fieldset>
       </section>
     </div>
-    <section class="panel prose">
-      <h2>Vaka · Karpal tünel gevşetme hazırlığı</h2>
-      <p>Ameliyat planında karpal tünel gevşetme yazıyor. Açık veya endoskopik yaklaşım henüz belirtilmemiş. Çatının altında kalan yapıları görmek için modelde enine karpal bağ katmanını kapatın.</p>
+    <section class="panel case-panel">
+      <h2>Karpal tünel · vaka akışı</h2>
+      <ol class="case-steps">
+        {carpalSteps.map((step, index) => <li data-case-step={index} aria-current={index === 0 ? "step" : undefined}>{step.title}</li>)}
+      </ol>
       <form id="anatomy-case">
-        <fieldset>
-          <legend>Ekipman hazırlığını planlamadan önce hangi bilgiyi doğrularsınız?</legend>
-          <label class="answer"><input type="radio" name="choice" value="approach" required/> Planlanan ameliyat yaklaşımını ve ona ait hazırlık listesini.</label>
-          <label class="answer"><input type="radio" name="choice" value="color"/> Modelde median sinirin hangi renkte çizildiğini.</label>
-          <label class="answer"><input type="radio" name="choice" value="identical"/> Ameliyat adı aynı olduğu için iki yaklaşımın ekipmanının aynı olduğunu.</label>
-        </fieldset>
-        <button class="button primary" type="submit">Yanıtı değerlendir</button>
-        <p class="note" id="anatomy-feedback" role="status"></p>
+        {carpalSteps.map((step, index) => <fieldset data-case-question={index} hidden={index !== 0} disabled={index !== 0}>
+          <legend>{step.prompt}</legend>
+          {step.choices.map(choice => <label class="answer"><input type="radio" name="choice" value={choice.id} required/> {choice.label}</label>)}
+        </fieldset>)}
+        <div class="toolbar">
+          <button class="button primary" id="case-check" type="submit">Yanıtı değerlendir</button>
+          <button class="button primary" id="case-next" type="button" hidden>Sonraki aşama</button>
+          <button class="button" id="case-reset" type="button">Yeniden başlat</button>
+        </div>
       </form>
+      <p class="note" id="anatomy-feedback" role="status"></p>
+      <p class="note">Model, anatomi ve ameliyathane hazırlığı için şematik bir eğitim gösterimidir.</p>
       <p><a href={base+"/atlas/procedures/karpal-tunel-kaynak/"}>Karpal tünel dersini aç</a> · <a href="https://orthoinfo.aaos.org/en/diseases--conditions/carpal-tunnel-syndrome/">Kaynak · AAOS OrthoInfo</a></p>
     </section>
   </div>
@@ -66,6 +87,14 @@ const layers = [
   canvas{touch-action:none;cursor:grab}
   canvas:active{cursor:grabbing}
   .layer{border-top:1px solid var(--line);padding:12px 0 4px}
+  .layer-controls{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .case-steps{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:12px 0 18px;list-style:none}
+  .case-steps li{border:1px solid var(--line);border-radius:8px;padding:8px}
+  [data-case-step][aria-current="step"], [data-select][aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  .case-steps .case-complete{border-color:var(--accent)}
+  #pressure{width:100%;margin-block:10px}
+  #pressure-controls{border-top:1px solid var(--line);padding-top:8px}
+  #pressure-value{font-weight:650}
   .layer label,.answer{display:flex;align-items:center;gap:8px}
   .answer{margin:8px 0}
   input{accent-color:var(--accent)}
@@ -74,45 +103,120 @@ const layers = [
   @media(max-width:780px){.anatomy-grid{grid-template-columns:1fr}}
 </style>
 <script>
-  import { mountCarpalModel } from "../lib/carpal-model";
+  import { mountCarpalModel, type AnatomyLayer } from "../lib/carpal-model";
+  import { advanceCase, answerCase, carpalSteps, startCase } from "../lib/anatomy-case";
   import { activity, load, save } from "../lib/progress";
 
   const canvas = document.querySelector<HTMLCanvasElement>("#carpal-model")!;
   const layers = document.querySelectorAll<HTMLInputElement>("[data-layer]");
+  const selectors = document.querySelectorAll<HTMLButtonElement>("[data-select]");
+  const form = document.querySelector<HTMLFormElement>("#anatomy-case")!;
+  const questions = [...form.querySelectorAll<HTMLFieldSetElement>("[data-case-question]")];
+  const steps = [...document.querySelectorAll<HTMLElement>("[data-case-step]")];
+  const feedback = document.querySelector("#anatomy-feedback")!;
+  const check = document.querySelector<HTMLButtonElement>("#case-check")!;
+  const next = document.querySelector<HTMLButtonElement>("#case-next")!;
+  const reset = document.querySelector<HTMLButtonElement>("#case-reset")!;
+  let state = startCase();
+  let model: ReturnType<typeof mountCarpalModel> | undefined;
+
+  function select(name: AnatomyLayer) {
+    model?.select(name);
+    for (const button of selectors) button.setAttribute("aria-pressed", String(button.dataset.select === name));
+    const button = [...selectors].find((item) => item.dataset.select === name);
+    document.querySelector("#model-selection")!.textContent = "Seçilen yapı · " + button?.closest(".layer")?.querySelector("label")?.textContent?.trim();
+    const matchingAnswer = questions[state.step]?.querySelector<HTMLInputElement>(`input[value="${name}"]`);
+    if (matchingAnswer && !state.solved) matchingAnswer.checked = true;
+  }
+
   try {
-    const model = mountCarpalModel(canvas);
+    model = mountCarpalModel(canvas, select);
     const views = document.querySelectorAll<HTMLButtonElement>("[data-view]");
     for (const button of views) button.addEventListener("click", () => {
-      model.view(button.dataset.view === "cross" ? "cross" : "overview");
+      model?.view(button.dataset.view === "cross" ? "cross" : "overview");
       for (const view of views) view.setAttribute("aria-pressed", String(view === button));
     });
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-rotate]")) button.addEventListener("click", () => model.rotate(Number(button.dataset.rotate)));
-    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) button.addEventListener("click", () => model.zoom(Number(button.dataset.zoom)));
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-rotate]")) button.addEventListener("click", () => model?.rotate(Number(button.dataset.rotate)));
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-zoom]")) button.addEventListener("click", () => model?.zoom(Number(button.dataset.zoom)));
     for (const layer of layers) {
-      const name = layer.dataset.layer as Parameters<typeof model.setLayer>[0];
+      const name = layer.dataset.layer as AnatomyLayer;
       model.setLayer(name, layer.checked);
-      layer.addEventListener("change", () => model.setLayer(name, layer.checked));
+      layer.addEventListener("change", () => model?.setLayer(name, layer.checked));
     }
+    const pressure = document.querySelector<HTMLInputElement>("#pressure")!;
+    pressure.addEventListener("input", () => {
+      const level = Number(pressure.value);
+      model?.pressure(level / 2);
+      document.querySelector("#pressure-value")!.textContent = ["Başlangıç", "Orta görsel bası", "Belirgin görsel bası"][level];
+    });
   } catch {
     canvas.hidden = true;
     document.querySelector("#model-help")?.setAttribute("hidden", "");
     document.querySelector("#model-fallback")?.removeAttribute("hidden");
     document.querySelector("#model-status")?.removeAttribute("hidden");
     document.querySelector("#model-controls")?.setAttribute("hidden", "");
+    document.querySelector("#pressure-controls")?.setAttribute("hidden", "");
     for (const layer of layers) layer.disabled = true;
   }
 
-  const form = document.querySelector<HTMLFormElement>("#anatomy-case")!;
+  for (const button of selectors) button.addEventListener("click", () => {
+    const name = button.dataset.select as AnatomyLayer;
+    const layer = [...layers].find((input) => input.dataset.layer === name);
+    if (layer && model) {
+      layer.checked = true;
+      model.setLayer(name, true);
+    }
+    select(name);
+  });
+
+  function renderCase() {
+    questions.forEach((question, i) => {
+      question.hidden = i !== state.step;
+      question.disabled = i !== state.step || state.solved;
+    });
+    steps.forEach((step, i) => {
+      if (i === state.step) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+      step.classList.toggle("case-complete", i < state.step || (i === state.step && state.solved));
+    });
+    check.hidden = state.solved || state.step >= questions.length;
+    next.hidden = !state.solved;
+    next.textContent = state.step === questions.length - 1 ? "Vaka özetini göster" : "Sonraki aşama";
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const correct = new FormData(form).get("choice") === "approach";
-    document.querySelector("#anatomy-feedback")!.textContent = correct
-      ? "Doğru. Planlanan yaklaşım, görüntüleme ve hazırlık ekipmanını etkileyebilir. Ekip, yaklaşımı ve ilgili listeyi birlikte doğrular."
-      : "Tekrar deneyin. Hazırlık listesini değiştirebilecek bilgiye odaklanın.";
-    if (correct) {
-      const state = load();
-      activity(state);
-      save(state);
+    const result = answerCase(state, String(new FormData(form).get("choice")));
+    if (!result) return;
+    state = result.state;
+    feedback.textContent = (state.solved ? "Doğru. " : "Tekrar deneyin. ") + result.feedback;
+    renderCase();
+    if (state.solved) next.focus();
+  });
+
+  next.addEventListener("click", () => {
+    state = advanceCase(state);
+    renderCase();
+    if (state.step === questions.length) {
+      feedback.textContent = `Vaka tamamlandı. ${carpalSteps.length} aşama tamamlandı, ${state.mistakes} yanıt yeniden denendi.`;
+      const progress = load();
+      activity(progress);
+      save(progress);
+      reset.focus();
+      return;
     }
+    feedback.textContent = carpalSteps[state.step].title;
+    questions[state.step].querySelector("input")?.focus();
+  });
+
+  reset.addEventListener("click", () => {
+    state = startCase();
+    form.reset();
+    model?.select(null);
+    for (const button of selectors) button.setAttribute("aria-pressed", "false");
+    document.querySelector("#model-selection")!.textContent = "Bir yapı seçin.";
+    feedback.textContent = "Vaka yeniden başlatıldı.";
+    renderCase();
+    questions[0].querySelector("input")?.focus();
   });
 </script>

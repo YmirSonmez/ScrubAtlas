@@ -187,3 +187,33 @@ test("3D anatomy opens from the case and renders layer and view changes", async 
   await page.getByRole("button", { name: "Yanıtı değerlendir" }).click();
   await expect(page.locator("#anatomy-feedback")).toContainText("Doğru");
 });
+
+test("anatomy case responds to decisions, model deformation and reset", async ({ page }) => {
+  await page.goto("anatomi-3b/");
+  const canvas = page.locator("#carpal-model");
+  await expect(canvas).toBeVisible();
+  await page.getByRole("checkbox", { name: "Enine karpal bağ" }).uncheck();
+  const normal = await canvas.screenshot();
+  await page.locator("#pressure").fill("2");
+  await expect(page.locator("#pressure-value")).toHaveText("Belirgin görsel bası");
+  expect((await canvas.screenshot()).equals(normal)).toBe(false);
+
+  const check = page.getByRole("button", { name: "Yanıtı değerlendir" });
+  const next = page.getByRole("button", { name: "Sonraki aşama" });
+  await page.getByRole("radio", { name: /ekipmanının aynı/ }).check();
+  await check.click();
+  await expect(next).toBeHidden();
+  await page.getByRole("radio", { name: /Planlanan ameliyat yaklaşımını/ }).check();
+  await check.click();
+  await next.click();
+  await page.getByRole("button", { name: "Median sinir yapısını seç" }).click();
+  await expect(page.getByRole("radio", { name: "Median sinir", exact: true })).toBeChecked();
+  await check.click();
+  await next.click();
+  await page.getByRole("radio", { name: /Endoskopik yaklaşımı tekrar/ }).check();
+  await check.click();
+  await page.getByRole("button", { name: "Vaka özetini göster" }).click();
+  await expect(page.locator("#anatomy-feedback")).toContainText("1 yanıt yeniden denendi");
+  await page.getByRole("button", { name: "Yeniden başlat" }).click();
+  await expect(page.getByRole("radio", { name: /Planlanan ameliyat yaklaşımını/ })).not.toBeChecked();
+});
