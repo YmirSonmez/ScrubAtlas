@@ -5,11 +5,12 @@
 - [x] Astro, TypeScript strict, Tailwind, MDX ve Zod koleksiyonları
 - [x] Statik rota, GitHub Pages alt yolu, çevrimdışı önbellek ve arama indeksi
 - [x] Klinik inceleme listesi, yayın durumu ve kaynak doğrulama alanları
-- [ ] GitHub Pages canlı yayını ve sunucu tarafı gereken depo koruma ayarları. Depo özel, Pages kapalı, mevcut GitHub entegrasyonu ayar uçlarına 403 dönüyor.
+- [x] GitHub Pages canlı yayını
+- [ ] Klinik yayın süreci için depo koruma ayarlarının doğrulanması
 
 ## Milestone 2 · Eğitim ve etkileşim
 
-- [x] Öğrenme paneli, atlas dizinleri, kaynak dizini ve ilk kaynak okumaları
+- [x] Öğrenme paneli, atlas dizinleri, kaynak dizini ve 20 site içi Türkçe ders ve alıştırma
 - [x] Alet ve sütür kıyaslama, eşleştirme, mini sınav, tekrar planı, aktarma ve geri yükleme
 - [x] Dört seviyeli masa simülatörü ve çoklu seçimli cerrahi öngörü
 - [ ] Klinik açıdan incelenmiş branş rehberleri, model bazında IFU içerikleri ve lisanslı ürün görselleri

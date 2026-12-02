@@ -1,7 +1,7 @@
 ---
 {
   "title": "Planlanan yaklaşımı doğrulama",
-  "description": "El cerrahisi vakası öncesinde ekip görüşmesi.",
+  "description": "Açık ve endoskopik yaklaşım bilgisinin hazırlığa etkisini bir vaka üzerinden görün.",
   "keywords": [
     "cerrahi öngörü",
     "karpal tünel",
@@ -11,9 +11,9 @@
   "clinical": false,
   "evidence": "Eğitim simülasyonu",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "sources": [
     {
@@ -25,10 +25,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Vaka
 
-El cerrahisi vakası öncesinde ekip görüşmesi.
+Karpal tünel gevşetme için hazırlık yapılıyor. Programda ameliyatın adı yazıyor. Ekipten biri açık yaklaşım, bir diğeri endoskopik yaklaşım bilgisi veriyor.
 
-## Eğitim alıştırması
+## Yanıt ve gerekçe
 
-Bir ekip üyesi karpal tünel vakasına hazırlanıyor. Kurumda açık ve endoskopik yaklaşımlar kullanılıyor. Senaryo sorusu: Ekiple hangi bilgiyi doğrulamak hazırlık seçeneklerini netleştirir? Planlanan yaklaşım, set isimleri ve cerrahın vaka tercihleri açıkça doğrulandığında ekip hazırlığını buna göre organize edebilir.
+Ekip görüşmesinde “Bugünkü vakada hangi yaklaşım planlanıyor ve bu yaklaşımın hazırlık listesi hangisi?” diye sorun. Açık ve endoskopik yaklaşım farklı görüntüleme ve ekipman gereksinimlerine sahip olabilir. Tercih kartı ve vaka planı ekipçe doğrulandığında, set adı ve cihaz gereksinimi ortak bir kayda bağlanır.
+
+**Kendini kontrol et.** Sadece ameliyat adını bilerek hangi bilgi eksik kalır? **Yanıt:** Planlanan yaklaşım ve ona özgü hazırlık gereksinimi.

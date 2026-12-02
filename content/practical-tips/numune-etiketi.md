@@ -1,7 +1,7 @@
 ---
 {
   "title": "Numune etiketini sesli doğrulama",
-  "description": "WHO listesindeki numune kontrolünü bulun.",
+  "description": "Numune adı, saha bilgisi ve kimlik alanlarının rolünü öğrenin.",
   "keywords": [
     "Numune",
     "patoloji",
@@ -11,9 +11,9 @@
   "clinical": false,
   "evidence": "Klinik uygulama rehberi",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "sources": [
     {
@@ -25,10 +25,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Etiket hangi bilgiyi taşır?
 
-WHO listesindeki numune kontrolünü bulun.
+Hasta tanımlayıcısı numunenin hangi hastaya, numune adı hangi materyale ait olduğunu belirler. Saha veya taraf bilgisi, gerektiğinde farklı bölgelerden alınan örneklerin ayrımına yardımcı olur. Kurumun etiket ve istem formu, doğrulanan alanları belirler.
 
-## Eğitim alıştırması
+## Eğitim senaryosu
 
-WHO kontrol listesinde ameliyathaneden çıkış öncesi bölümünü açın ve numune etiketi için hangi bilginin ekipçe doğrulandığını inceleyin. Eğitim alıştırmasında örnek etiket kullanın ve gerçek hasta bilgilerini kaydetmeyin.
+İki eğitim kabı düşünün. Her ikisinde “doku” yazıyor ancak biri A, diğeri B örneği için hazırlanmış. Kap adı ile istemdeki numune adını birlikte doğrulamak, iki örneğin karışmasını önlemede hangi bilginin eksik olduğunu görünür kılar. WHO, çıkış kontrolünde numune etiketinin sesli doğrulanmasına yer verir.
+
+**Kendini kontrol et.** Taraf bilgisi eksik olduğunda eğitimde hangi farkı dile getirirsiniz? **Yanıt:** Kap ve istem bilgisinin henüz tam eşleşmediğini.

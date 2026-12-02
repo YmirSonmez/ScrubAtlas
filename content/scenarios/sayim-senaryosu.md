@@ -1,7 +1,7 @@
 ---
 {
   "title": "Kapanış öncesi sayım farkı",
-  "description": "Ekip iletişimi üzerine bir karar senaryosu.",
+  "description": "Sayım farkını ve ekipçe doğrulanmış sonucu eğitim senaryosunda ayırt edin.",
   "keywords": [
     "Cerrahi öngörü",
     "sayım",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Eğitim simülasyonu",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -25,10 +25,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Vaka
 
-Ekip iletişimi üzerine bir karar senaryosu.
+Eğitim masasında beklenen iğne sayısı 8, bulunan sayı 7. Bir ekip üyesi işlemin kapanışına ilişkin durumu soruyor.
 
-## Kaynak okuması
+## Yanıt ve gerekçe
 
-Eğitim senaryosunda ekip henüz sayımı tamamlamamıştır. Ekipçe doğrulanan bir sayım sonucu ile bekleyen bir doğrulama arasındaki farkı tartışın. Senaryoyu kurumunuzun sayım politikasını kullanarak değerlendirin.
+“Beklenen 8, bulunan 7. İğne sayımı uyumlu olarak doğrulanmadı” yanıtı grubu, sayısal farkı ve doğrulama durumunu bildirir. Bu ifade ekibe çözümlenmesi gereken durum hakkında ortak bilgi verir. Ekipte hangi kişiye nasıl bildirim yapılacağı ve sonraki süreç kurumun sayım prosedürüne göre ele alınır.
+
+**Kendini kontrol et.** “Alet sayımı uyumlu” ifadesi iğne farkını da kapatır mı? **Yanıt:** Her malzeme grubunun durumu ayrı doğrulanır.

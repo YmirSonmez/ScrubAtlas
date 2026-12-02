@@ -1,7 +1,7 @@
 ---
 {
   "title": "Sayım sonucunu ekipçe doğrulama",
-  "description": "Ameliyathaneden çıkış öncesi iletişim kontrolü.",
+  "description": "Bekleyen, uyumlu ve farklı sayım durumlarını ekip iletişiminde ayırın.",
   "keywords": [
     "Sayım",
     "spanç",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Klinik uygulama rehberi",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -25,10 +25,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Üç farklı durum
 
-Ameliyathaneden çıkış öncesi iletişim kontrolü.
+- **Bekliyor.** Sayım devam ediyor veya iki ekip üyesi sonucu henüz birlikte doğrulamadı.
+- **Uyumlu.** Sayılan malzeme grupları için mevcut sayım kaydı doğrulandı.
+- **Fark var.** Beklenen sayı ile bulunan sayı aynı değil.
 
-## Kaynak okuması
+WHO kontrol listesinde sign out sırasında alet, spanç ve iğne sayımının sonucu ekiple doğrulanır. Sayımın zamanlaması ve bir farkın yönetilmesi kurum prosedürlerince belirlenir.
 
-WHO kontrol listesinin çıkış bölümünde alet, spanç ve iğne sayımının tamamlandığı ekip içinde sözlü olarak doğrulanır. Eğitim sırasında bu doğrulamanın ekipte kimler arasında ve hangi anda yapıldığını tartışın.
+**Simülasyon örneği.** Alet ve spanç sayımları doğrulanmış, iğne sayımı sürüyorsa “Alet ve spanç doğrulandı. İğne sayımı sürüyor” ifadesi ekibe hangi doğrulamanın açık kaldığını anlatır.

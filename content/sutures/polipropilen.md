@@ -1,7 +1,7 @@
 ---
 {
   "title": "Polipropilen · PROLENE",
-  "description": "Monofilament bir ürün etiketini inceleyin.",
+  "description": "Emilmeyen tek lifli bir sütürü materyali, yapısı ve iğnesiyle tanıyın.",
   "keywords": [
     "Prolene",
     "polipropilen",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Üretici teknik dokümanı",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -31,10 +31,16 @@
 }
 ---
 
-## Öğrenme hedefi
+## Materyal ve yapı
 
-Monofilament bir ürün etiketini inceleyin.
+PROLENE, üreticinin emilmeyen, sentetik, monofilament polipropilen sütürüdür. Monofilament terimi ipliğin tek lifli yapısını, emilmeyen terimi ise emilim sınıfını anlatır. Materyal, lif yapısı ve iğne geometrisi ürünün birbirinden bağımsız özellikleridir.
 
-## Kaynak okuması
+## Örgülü sütürle karşılaştırma
 
-Ethicon, PROLENE ürününü emilmeyen monofilament polipropilen sütür olarak tanımlar. Öğrenme alıştırmasında iplik materyali, iplik yapısı ve iğne geometrisini ayrı özellikler olarak kaydedin.
+| Özellik | PROLENE | Coated VICRYL PLUS |
+| --- | --- | --- |
+| Materyal | Polipropilen | Poliglaktin 910 |
+| Lif yapısı | Monofilament | Örgülü |
+| Emilim sınıfı | Emilimsiz | Emilebilir |
+
+**Kendini kontrol et.** “Monofilament” ifadesinden ipliğin emilim sınıfı anlaşılır mı? **Yanıt:** Lif yapısı ve emilim sınıfı ayrı alanlardır.

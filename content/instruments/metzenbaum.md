@@ -1,7 +1,7 @@
 ---
 {
   "title": "Metzenbaum makası",
-  "description": "Cerrahi makasları katalog özelliklerinden tanıyın.",
+  "description": "İnce diseksiyon makasını sap-bıçak oranı ve uç biçiminden tanıyın.",
   "keywords": [
     "Metzenbaum",
     "cerrahi makas",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Üretici teknik dokümanı",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -30,10 +30,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Nasıl tanınır?
 
-Cerrahi makasları katalog özelliklerinden tanıyın.
+Metzenbaum makası, uzun ve ince bir gövdeye göre daha kısa bıçakları olan bir diseksiyon makasıdır. Hassas yumuşak doku diseksiyonu için tasarlanmış modelleri vardır. Kataloglarda düz ve eğri varyantlarla karşılaşılır.
 
-## Kaynak okuması
+## Mayo ile karşılaştırma
 
-Metzenbaum adıyla kataloglanan makaslarda model seçimi üretici kodu üzerinden yapılır. Öğrenme alıştırmasında katalogdaki toplam uzunluğu, uç biçimini ve düz veya eğri gövde seçeneğini ayrı alanlarda karşılaştırın.
+Mayo makasında bıçaklar görece geniş ve sağlam, Metzenbaum’da daha narindir. Benzer uzunluk ve eğrilikteki iki aleti ayırırken halkalarla mafsal arasındaki uzunluğa ve mafsaldan uca kadar olan bıçağın kalınlığına bakın. Kurumun set adıyla üreticinin ürün kodu farklı ayrıntı düzeylerinde bilgi verir.
+
+**Kendini kontrol et.** Düz bir makasın Metzenbaum olabilmesi mümkün mü? **Yanıt:** Evet. Eğrilik, alet ailesini tek başına belirlemez.

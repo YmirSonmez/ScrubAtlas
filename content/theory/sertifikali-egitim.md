@@ -1,7 +1,7 @@
 ---
 {
-  "title": "Ameliyathane hemşireliği sertifika standardı",
-  "description": "Sağlık Bakanlığının güncel eğitim ve başvuru kaynaklarını inceleyin.",
+  "title": "Ameliyathane hemşireliğinde sertifikalı eğitim",
+  "description": "Eğitim standardı, başvuru ilanı ve kurum oryantasyonu arasındaki farkı öğrenin.",
   "keywords": [
     "Türkiye",
     "SEP",
@@ -18,18 +18,24 @@
   "clinical": false,
   "evidence": "Uzman görüşü",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "category": "Mesleki gelişim"
 }
 ---
 
-## Eğitim standardını bulma
+## Üç farklı belge
 
-Bakanlığın Hemşirelik SEP dizininde Ameliyathane Hemşireliği kaydını açın. Standart ve duyuru belgelerinde başvuru koşullarını, eğitimin kapsamını ve eğitim merkezine ait bilgileri ayrı inceleyin. Güncel başvuru için ilan tarihi ve başvuru kabul eden kurumun duyurusu önemlidir.
+| Belge | İşlevi |
+| --- | --- |
+| Eğitim programı standardı | Programın kapsamını, hedef kitlesini ve eğitim gerekliliklerini tanımlar. |
+| Başvuru ilanı | Eğitim merkezi, başvuru dönemi ve o döneme ait başvuru ayrıntılarını duyurur. |
+| Kurum oryantasyon planı | Çalıştığınız birimin iş akışını ve yerel uygulamalarını öğrenmenize yardımcı olur. |
 
-## Alıştırma
+## Öğrenme planı örneği
 
-Kendi öğrenme hedeflerinizi standarta göre gözden geçirin. Bir teorik başlık, bir uygulama becerisi ve kurumunuzda gözlemleyebileceğiniz bir ekip iletişimi oturumu seçin.
+Bir haftalık oryantasyon için üç gözlenebilir hedef belirleyin. Örneğin bir aleti işlevine göre sınıflandırın, sayım duyurusunu bir simülasyonda canlandırın ve örnek ürün etiketinde referans numarasını bulun. Eğitim sorumlusuyla hangi hedefin birim uygulaması sırasında değerlendirileceğini belirleyin.
+
+**Kendini kontrol et.** Bir kursun kayıt tarihini hangi belgeye bakarak öğrenirsiniz? **Yanıt:** O dönemin başvuru ilanına.

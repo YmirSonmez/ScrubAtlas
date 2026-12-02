@@ -1,7 +1,7 @@
 ---
 {
   "title": "SCIP flebi",
-  "description": "SCIP kısaltmasını ve uluslararası tarama terimlerini öğrenin.",
+  "description": "SCIP kısaltmasını, flep kavramını ve donör-alıcı saha ayrımını öğrenin.",
   "keywords": [
     "SCIP",
     "Flepler",
@@ -13,9 +13,9 @@
   "status": "Published",
   "clinical": false,
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "category": "Terim sözlüğü",
   "sources": [
@@ -27,6 +27,12 @@
 }
 ---
 
-## Terim ve arama alıştırması
+## Terimin açılımı
 
-SCIP, superficial circumflex iliac artery perforator ifadesinin kısaltmasıdır. Kaynak kaydının başlığında perforatör adını bulun. Literatür tararken flep adı, donör saha ve planlanan vaka yaklaşımını ayrı anahtar kelimeler olarak tutun. Bu alıştırma bibliyografik terim tanımadır.
+SCIP, *superficial circumflex iliac artery perforator* ifadesinin kısaltmasıdır. Yüzeyel sirkumfleks iliak arter sistemindeki perforatörlerle ilişkili bir flep ailesini ifade eder. Perforatör, yüzeyel dokulara ulaşan damar dalını tanımlamak için kullanılan terimdir.
+
+## Donör ve alıcı saha
+
+Donör saha, nakledilecek dokunun alındığı bölgedir. Alıcı saha ise rekonstrüksiyonda dokunun nakledildiği bölgedir. Serbest flepte doku damar sapıyla birlikte ayrılarak alıcı sahaya taşınır ve dolaşım damar bağlantılarıyla yeniden sağlanır. Bu ayrım, ekip görüşmesinde hangi hazırlık bilgisinin hangi sahaya ait olduğunu anlamayı kolaylaştırır.
+
+**Kendini kontrol et.** Alıcı saha neyi ifade eder? **Yanıt:** Dokunun nakledildiği bölgeyi.

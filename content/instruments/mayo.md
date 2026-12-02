@@ -1,7 +1,7 @@
 ---
 {
   "title": "Mayo makası",
-  "description": "Makasların katalog özelliklerini karşılaştırın.",
+  "description": "Mayo makasının biçimini, varyantlarını ve Metzenbaum’dan farkını öğrenin.",
   "keywords": [
     "Mayo",
     "cerrahi makas",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Üretici teknik dokümanı",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -41,10 +41,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Nasıl tanınır?
 
-Makasların katalog özelliklerini karşılaştırın.
+Mayo makası, halkalı sapı ve mafsala bağlanan görece geniş, sağlam bıçakları olan bir cerrahi makastır. Düz ve eğri modelleri vardır. Düz modeller malzeme kesme için, eğri modeller daha kalın dokuya yönelik modeller arasında görülebilir. Kullanım alanını ürünün tasarımı ve kurumun alet listesi belirler.
 
-## Kaynak okuması
+## Metzenbaum ile karşılaştırma
 
-Mayo makasını incelerken ürün kodu, toplam uzunluk, gövde eğriliği ve uç tanımı üzerinden kayıt tutun. Eşleştirme alıştırmasında bu alanları Metzenbaum katalog kaydıyla karşılaştırın.
+Mayo’nun daha geniş ve sağlam bıçaklarına karşılık Metzenbaum’un bıçakları daha zarif ve sapına göre daha kısadır. İlk tanımada bıçak genişliği ve sap-bıçak oranını birlikte değerlendirin. Düz veya eğri olma durumu her iki ailede de bulunabilir.
+
+**Kendini kontrol et.** İki makas da eğriyse ayırt etmek için hangi iki özelliğe bakarsınız? **Yanıt:** Bıçak genişliğine ve sap-bıçak oranına.

@@ -1,7 +1,7 @@
 ---
 {
   "title": "Güvenli Cerrahi Kontrol Listesi TR",
-  "description": "Ulusal kontrol listesini ve uygulama rehberini birlikte okuyun.",
+  "description": "Türkiye’deki güvenli cerrahi listesinin dört kontrol noktasını öğrenin.",
   "keywords": [
     "Türkiye",
     "Güvenli cerrahi",
@@ -23,24 +23,25 @@
   "clinical": false,
   "evidence": "Klinik uygulama rehberi",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "category": "Hasta güvenliği"
 }
 ---
 
-## Öğrenme hedefleri
+## Türkiye’deki dört kontrol noktası
 
-- Bakanlık sayfasında listeye ve uygulama rehberine ulaşın.
-- Kurumunuzdaki kontrol noktalarını kullanılan form üzerinde tanıyın.
-- Ulusal belgede geçen terimleri WHO listesindeki terimlerle eşleştirin.
+| Aşama | Kontrol odağı |
+| --- | --- |
+| Klinikten ayrılmadan önce | Hastanın ameliyathaneye transferi öncesindeki hazırlık ve belge kontrolü. |
+| Anestezi verilmeden önce | Ameliyathanede hasta, işlem ve anestezi hazırlığının doğrulanması. |
+| Ameliyat kesisinden önce | Cerrahi ekibin ortak doğrulaması ve beklenen kritik olaylar. |
+| Ameliyattan çıkmadan önce | Yapılan işlem, sayım, numune ve devirle ilgili doğrulamalar. |
 
-## Kaynak okuması
+## Formu bir senaryoya uygulayın
 
-T.C. Sağlık Bakanlığının Güvenli Cerrahi sayfası, Türkiye için kontrol listesi ve uygulama rehberini sunar. Okuma sırasında hasta, işlem ve ekip iletişimi için kullanılan alanların formda nerede yer aldığını işaretleyin. Eğitimde anonim bir vaka kurgusu kullanın.
+Bir eğitim vakasında hasta servisten ameliyathaneye yeni geldi. Klinik transfer kontrolü ile anestezi öncesi kontrol farklı zamanlarda yapılır ve ekipler farklı hazırlık bilgilerini doğrular. Her alanın sorumlusu ve kayıt yöntemi kurumun yürürlükteki formuna göre belirlenir.
 
-## Değerlendirme
-
-Ulusal liste ve kurumunuzdaki form arasında başlık veya ifade farkı görürseniz iki belgenin tarihini ve sürümünü kaydedin. Uygulama sorularını kurumunuzun sorumlu ekibiyle ele alın.
+**Kendini kontrol et.** Türkiye formunda WHO’nun üç ameliyathane kontrolüne hangi ek aşama eşlik eder? **Yanıt:** Klinikten ayrılmadan önceki kontrol.

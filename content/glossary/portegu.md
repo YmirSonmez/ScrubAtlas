@@ -1,7 +1,7 @@
 ---
 {
   "title": "Portegü",
-  "description": "Türkçe ve İngilizce cerrahi alet terimi.",
+  "description": "İğne tutucunun çene işlevini ve klempten ayrılan özelliklerini öğrenin.",
   "keywords": [
     "Portegü",
     "needle holder",
@@ -11,9 +11,9 @@
   "clinical": false,
   "evidence": "Üretici teknik dokümanı",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "sources": [
     {
@@ -25,10 +25,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Ne işe yarar?
 
-Türkçe ve İngilizce cerrahi alet terimi.
+Portegü, sütür iğnesini kavramak için tasarlanan cerrahi alettir. İngilizce adı *needle holder* veya *needle driver* olarak geçebilir. Halkalı modellerde çeneler çoğunlukla kısa ve sağlamdır. Çene yüzeyi iğnenin kavranmasına yardımcı olur. Castroviejo adı, mikrocerrahide karşılaşılabilen yaylı saplı iğne tutucularla ilişkilidir.
 
-## Eğitim alıştırması
+## Klemp ile karşılaştırma
 
-Portegü, kataloglarda needle holder olarak aranır. Araştırma alıştırmasında bu terimi ve Castroviejo adını kullanarak katalog aramasına başlayın. Referans kodu, çene tipi ve uç biçimi alanlarını ayırt edin.
+Bazı portegüler ve hemostatik klempler halkalı ve kilitli olabilir. Portegüde iğneyi kavramaya uygun kısa, sağlam çene dikkati çeker. Hemostatik klemplerde çene geometrisi ve tırtıl düzeni farklı işlevler için tasarlanır.
+
+**Kendini kontrol et.** Halkalı sap özelliğiyle portegü tanısı koyabilir misiniz? **Yanıt:** Ayırt etmede çene yapısı ve ürünün adı da gerekir.

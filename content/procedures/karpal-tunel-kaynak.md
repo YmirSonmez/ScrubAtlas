@@ -1,7 +1,7 @@
 ---
 {
-  "title": "Karpal tünel · vaka öncesi okuma",
-  "description": "El cerrahisiyle ilgili anatomi ve terminoloji kaynağı.",
+  "title": "Karpal tünel · anatomi ve vaka hazırlığı",
+  "description": "Median sinirin anatomisini, gevşetmenin amacını ve hazırlığı etkileyen yaklaşımı öğrenin.",
   "keywords": [
     "Karpal tünel",
     "median sinir",
@@ -12,9 +12,9 @@
   "clinical": false,
   "evidence": "Uzman görüşü",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "published": "2026-12-01",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "sources": [
     {
@@ -26,10 +26,12 @@
 }
 ---
 
-## Öğrenme hedefi
+## Anatomi ve ameliyatın amacı
 
-El cerrahisiyle ilgili anatomi ve terminoloji kaynağı.
+Karpal tünel, el bileğindeki kemikler ile enine karpal bağın sınırladığı bir geçittir. Median sinir ve parmakları büken tendonlar bu tünelden geçer. Karpal tünel sendromunda median sinir bu bölgede bası altında kalır. Gevşetme ameliyatının amacı bağın açılmasıyla sinir üzerindeki basıyı azaltmaktır.
 
-## Eğitim alıştırması
+## Açık ve endoskopik yaklaşım
 
-AAOS kaynağındaki el ve el bileği görsellerinde karpal tüneli ve median siniri bulun. Açık ve endoskopik yaklaşım terimlerini sözlüğünüze ekleyin. Vaka hazırlığı için ekip görüşmesinde hangi yaklaşımın planlandığını sorun.
+Açık yaklaşımda bağ cerrahi açıklıktan doğrudan görülür. Endoskopik yaklaşımda cerrah küçük bir kamera ile görüntü alır. Scrub hazırlığı açısından yaklaşımın adı önemlidir çünkü endoskopik yaklaşım, buna özgü ekipmanla çalışmayı gerektirebilir. Vaka görüşmesinde planlanan yaklaşım ve kurumun güncel hazırlık listesi birlikte doğrulanır.
+
+**Kendini kontrol et.** Yaklaşım kaydı belirsizse seti belirlemeden önce neyi doğrularsınız? **Yanıt:** Ekibin planladığı yaklaşımı ve buna ait hazırlık listesini.

@@ -1,7 +1,7 @@
 ---
 {
   "title": "Karışık set selesini planlama",
-  "description": "Bir masa simülasyonunda görünürlük ve gruplama.",
+  "description": "Kullanım gruplarına ayırma, görünürlük ve hassas aletleri koruma üzerine çalışın.",
   "keywords": [
     "Mayo",
     "aksesuar masası",
@@ -11,8 +11,8 @@
   "clinical": false,
   "evidence": "Eğitim simülasyonu",
   "author": "ScrubAtlas editoryal derlemesi",
-  "version": "1.0.0",
-  "updated": "2026-12-01",
+  "version": "1.1.0",
+  "updated": "2026-12-02",
   "verified": "2026-12-01",
   "published": "2026-12-01",
   "sources": [
@@ -25,10 +25,15 @@
 }
 ---
 
-## Öğrenme hedefi
+## Bir eğitim yerleşimi
 
-Bir masa simülasyonunda görünürlük ve gruplama.
+| Eğitim grubu | Örnek | Denetim sorusu |
+| --- | --- | --- |
+| Genel alet | Mayo makası, portegü, penset | Aletleri görünür biçimde ayırt edebiliyor muyum? |
+| Hassas alet | Mikro penset | Ağır aletle aynı noktada mı? |
+| Kesici delici | Bistüri ucu veya iğne maketi | Simülasyon sayımında konumu izlenebiliyor mu? |
+| Paketli sarf | Sütür, dren paketi | Ürün adı ve ölçü okunabiliyor mu? |
 
-## Kaynak okuması
+Genel aletler eğitim senaryosunun akışına göre Mayo ya da aksesuar masasında yer alabilir. Aynı işlev grubundaki parçaların görünürlüğü ve hassas aletlerin ağır aletlerden ayrılması, simülatörün değerlendirme ölçütleridir.
 
-Simülasyonda malzemeleri kullanım gruplarına ayırın. Sayım alıştırmasında görünürlük ve izlenebilirlik üzerine düşünün. Simülatördeki örnek yerleşimler eğitim amaçlıdır ve gerçek set ve kurum prosedürleriyle birlikte değerlendirilir.
+**Kendini kontrol et.** Ağır ronjuru mikro pensetin yanına yerleştirdiniz. Hangi ölçüt etkilenir? **Yanıt:** Hassas aletin ağır aletlerle temasını önleme.
